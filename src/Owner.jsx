@@ -14,16 +14,47 @@ export default function Owner({
   api,
   Brand,
   Scanner,
-  ownerKey,
+  embedded,
   initial = "list",
   target,
   afterSave,
 }) {
-  const [secret, set] = useState(ownerKey || ""),
-    [op, select] = useState(initial),
-    [result, show] = useState(null),
-    [busy, wait] = useState(false),
+  const op = initial;
+  const [result, show] = useState(null),
+    [busy, wait] = useState(!embedded),
     [message, note] = useState("");
+  React.useEffect(() => {
+    if (embedded) return;
+    let active = true;
+    const channel =
+      window.BroadcastChannel && new BroadcastChannel("eagle-owner");
+    if (channel) channel.onmessage = () => location.reload();
+    const restore = () =>
+      api("admin", { op: "dashboard" })
+        .then((data) => {
+          if (active) show(data);
+        })
+        .catch((err) => {
+          if (active) {
+            show(null);
+            if (err !== 401)
+              note("Could not restore Owner access. Please unlock again.");
+          }
+        })
+        .finally(() => {
+          if (active) wait(false);
+        });
+    const onShow = (e) => {
+      if (e.persisted) location.reload();
+    };
+    window.addEventListener("pageshow", onShow);
+    restore();
+    return () => {
+      active = false;
+      channel?.close();
+      window.removeEventListener("pageshow", onShow);
+    };
+  }, [embedded, api]);
   const shipment = ["update", "pod"].includes(op);
   async function send(e) {
     e.preventDefault();
@@ -52,11 +83,9 @@ export default function Owner({
       }
       const r = await api("admin", {
         ...values,
-        op: !secret ? "dashboard" : op,
-        secret: secret || values.secret,
+        op: embedded ? op : "unlock",
       });
       if (op === "list") {
-        set(secret || values.secret);
         show(r);
       } else {
         note("Saved.");
@@ -64,16 +93,7 @@ export default function Owner({
         afterSave?.();
       }
     } catch (err) {
-      if (ownerKey && err === 401) return location.reload();
-      if (
-        !secret ||
-        err === 401 ||
-        err === "owner_missing" ||
-        err === "owner_short"
-      ) {
-        set("");
-        select("list");
-      }
+      if (embedded && err === 401) return location.reload();
       note(
         {
           401: "Owner key rejected.",
@@ -101,12 +121,11 @@ export default function Owner({
       </label>
     );
   }
-  if (secret && !ownerKey)
+  if (result && !embedded)
     return (
       <Dashboard
         api={api}
         initial={result}
-        secret={secret}
         Scanner={Scanner}
         Tools={Owner}
         Brand={Brand}
@@ -114,7 +133,7 @@ export default function Owner({
     );
   return (
     <>
-      {!ownerKey && (
+      {!embedded && (
         <header>
           <div className="wrap">
             <Brand />
@@ -123,7 +142,7 @@ export default function Owner({
         </header>
       )}
       <main className="wrap owner">
-        {!result && !secret ? (
+        {!embedded ? (
           <form
             className="stack card"
             onSubmit={(e) => {
@@ -137,7 +156,7 @@ export default function Owner({
               spellCheck: false,
             })}
             <button className="primary" disabled={busy}>
-              Unlock
+              {busy ? "Checking access…" : "Unlock"}
             </button>
           </form>
         ) : (
@@ -222,7 +241,7 @@ export default function Owner({
           </>
         )}
         <p role="status">{message}</p>
-        {!ownerKey && <a href="/">Return to tracking</a>}
+        {!embedded && <a href="/">Return to tracking</a>}
       </main>
     </>
   );

@@ -12,9 +12,14 @@ async function send(action, body, cookie = "", expected = 200) {
     expected,
     action + " " + (body.op || "") + " returned " + res.status,
   );
-  if (action === "login" && expected === 200) {
+  if (
+    (action === "login" || (action === "admin" && body.op === "unlock")) &&
+    expected === 200
+  ) {
     const c = res.headers.get("set-cookie");
     assert.match(c, /HttpOnly; SameSite=Strict; Max-Age=28800; Secure/);
+    if (action === "admin")
+      assert.match(c, /^eagle_owner=[^;]+; Path=\/api\/admin;/);
     return c.split(";")[0];
   }
   return res.json();
@@ -68,6 +73,17 @@ assert.equal(
   (await send("bookings", { ...dates, user: a }, cb)).rows.length,
   0,
 );
+// Both roles can use one browser without sharing access or revocation.
+const ownerCookie = await send("admin", { op: "unlock", secret });
+await send("bookings", dates, ownerCookie, 401);
+await send("admin", { op: "dashboard" }, ca, 401);
+await send("admin", { op: "dashboard" }, ownerCookie + "; " + ca);
+const otherClient = await send("login", { user: b, password }, ownerCookie);
+await send("logout", {}, otherClient + "; " + ownerCookie);
+await send("admin", { op: "dashboard" }, ownerCookie);
+await send("admin", { op: "logout" }, ownerCookie + "; " + ca);
+await send("admin", { op: "dashboard" }, ownerCookie, 401);
+await send("bookings", dates, ca);
 await send("admin", { op: "disable", user: a }, cb, 401);
 const image = "data:image/jpeg;base64,/9j/2Q==";
 const proof = { ...shipment, image };

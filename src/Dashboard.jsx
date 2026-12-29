@@ -1,3 +1,4 @@
+import useNavigation from "./useNavigation";
 import React, { useState, useEffect, useRef } from "react";
 import {
   Menu,
@@ -54,7 +55,7 @@ import "./dashboard.css";
 const tabs = ["Credit", "Retail", "Manifest", "Online"];
 const ranges = ["Today", "This Week", "This Month", "This Year", "Custom"];
 const rules = ["DRS Pending Lock", "Undelivered Pendency Lock"];
-const navigation = [
+const navItems = [
   [LayoutDashboard, "Home"],
   [ReceiptText, "Orders"],
   [PlusCircle, "New booking"],
@@ -241,14 +242,7 @@ function Revenue({ rows, today, range }) {
     </>
   );
 }
-export default function Dashboard({
-  api,
-  initial,
-  secret,
-  Scanner,
-  Tools,
-  Brand,
-}) {
+export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
   const [data, setData] = useState(initial),
     [page, setPage] = useState("Home"),
     [sheet, setSheet] = useState(""),
@@ -272,8 +266,7 @@ export default function Dashboard({
       localStorage.getItem("owner-theme") || "Light",
     ),
     [limit, setLimit] = useState(30),
-    [tick, tickDate] = useState(ist()),
-    [returnTo, setReturnTo] = useState("Home");
+    [tick, tickDate] = useState(ist());
   const { orders, profile, clients, pickups, tickets } = data;
   const today = tick,
     home = page === "Home",
@@ -281,7 +274,39 @@ export default function Dashboard({
     revenue = page === "Total revenue",
     booking = page.endsWith(" Booking");
   const key = useRef(0);
-  function go(p) {
+  const trackRequest = useRef(0);
+  const navigation = useNavigation(
+    { page, tracking, query, tab, filter, client, target, info, limit },
+    (screen) => {
+      go(screen.page, false);
+      setTracking(screen.tracking);
+      setQuery(screen.query);
+      setTab(screen.tab);
+      setFilter(screen.filter);
+      setClient(screen.client);
+      const latest =
+        screen.page === "Order details"
+          ? orders.find(
+              (row) =>
+                row.id === screen.target?.id &&
+                row.carrier === screen.target?.carrier,
+            )
+          : null;
+      setTarget(latest || screen.target);
+      setInfo(
+        latest && screen.info?.ref === screen.target
+          ? { ...screen.info, ref: latest }
+          : screen.info,
+      );
+      setLimit(screen.limit);
+      setScan(false);
+    },
+  );
+  const back = () => navigation.back(() => go("Home", false));
+  function go(p, push = true) {
+    if (push && p !== page) navigation.push();
+    trackRequest.current++;
+
     setPage(p);
     setSheet("");
     setMessage("");
@@ -297,7 +322,18 @@ export default function Dashboard({
     setSheet(p);
   }
   function route(p) {
-    if (p === "Log out") return location.reload();
+    if (p === "Log out") {
+      return api("admin", { op: "logout" })
+        .then(() => {
+          if (window.BroadcastChannel) {
+            const ch = new BroadcastChannel("eagle-owner");
+            ch.postMessage("logout");
+            ch.close();
+          }
+          location.reload();
+        })
+        .catch(() => setMessage("Sign out failed. Please try again."));
+    }
     if (p === "New booking") return open(p);
     if (p === "Orders") return view("Credit");
     if (p === "Cash Booking Orders") return view("Retail");
@@ -313,7 +349,7 @@ export default function Dashboard({
   }
   async function call(b) {
     try {
-      return await api("admin", { ...b, secret });
+      return await api("admin", b);
     } catch (e) {
       if (e === 401) location.reload();
       throw e;
@@ -354,8 +390,10 @@ export default function Dashboard({
     try {
       await call(b);
       const ok = await refresh();
-      if (dest) go(dest);
-      else setSheet("");
+      if (dest) {
+        navigation.reset();
+        go(dest, false);
+      } else setSheet("");
       setMessage(
         ok ? "Saved successfully." : "Saved. Refresh to see updated records.",
       );
@@ -373,7 +411,6 @@ export default function Dashboard({
     }
   }
   async function inspect(x) {
-    setReturnTo(page);
     setTarget(x);
     setInfo(null);
     go("Order details");
@@ -381,18 +418,22 @@ export default function Dashboard({
     if (detail) setInfo({ ...detail, ref: x });
   }
   async function track(id, carrier) {
+    const request = ++trackRequest.current;
     if (!id.trim()) return setMessage("Enter an AWB number.");
     setBusy(true);
     setMessage("");
     try {
       const r = await api("track", { id: id.trim(), carrier });
+      if (request !== trackRequest.current) return;
       if (r.missing) setMessage("Tracking number not found.");
       else {
+        if (r.events) navigation.push();
         setTracking({ ...r, id: id.trim() });
         window.scrollTo(0, 0);
       }
     } catch {
-      setMessage("Tracking temporarily unavailable.");
+      if (request === trackRequest.current)
+        setMessage("Tracking temporarily unavailable.");
     } finally {
       setBusy(false);
     }
@@ -567,9 +608,7 @@ export default function Dashboard({
         ? rows.filter((x) => x.paise === 0)
         : orders.filter((x) => matches(query, x.id, x.carrier));
   if (tracking?.events)
-    return (
-      <Journey shipment={tracking} back={() => setTracking(null)} api={api} />
-    );
+    return <Journey shipment={tracking} back={back} api={api} />;
   const isDark =
     theme === "Dark" ||
     (theme === "System default" &&
@@ -581,11 +620,7 @@ export default function Dashboard({
           <div className="row heading">
             <button
               aria-label={home ? "Menu" : "Back"}
-              onClick={() =>
-                home
-                  ? open("Menu")
-                  : go(page === "Order details" ? returnTo : "Home")
-              }
+              onClick={() => (home ? open("Menu") : back())}
             >
               {home ? <Menu /> : <ArrowLeft />}
             </button>
@@ -831,7 +866,7 @@ export default function Dashboard({
             read={read}
             Scanner={Scanner}
             busy={busy}
-            back={() => go("Home")}
+            back={back}
           />
         )}
         {page === "My Clients" && (
@@ -893,7 +928,7 @@ export default function Dashboard({
         {tools[page] && (
           <Tools
             key={page}
-            ownerKey={secret}
+            embedded
             api={api}
             initial={page}
             target={target}
@@ -1216,7 +1251,7 @@ export default function Dashboard({
       </main>
       {!booking && (
         <nav>
-          {navigation.map(([Icon, p]) => (
+          {navItems.map(([Icon, p]) => (
             <button
               key={p}
               className={page === p ? "selected" : ""}

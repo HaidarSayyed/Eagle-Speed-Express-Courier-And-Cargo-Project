@@ -88,6 +88,7 @@ export class EagleStore extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec(`
  CREATE TABLE IF NOT EXISTS clients(user TEXT PRIMARY KEY, company TEXT NOT NULL,address TEXT NOT NULL,salt TEXT NOT NULL,hash TEXT NOT NULL,enabled INTEGER DEFAULT 1,recovery INTEGER);
+ CREATE TABLE IF NOT EXISTS owner_sessions(hash TEXT PRIMARY KEY,expires INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,user TEXT REFERENCES clients(user),expires INTEGER);
  CREATE INDEX IF NOT EXISTS expiry ON sessions(expires);
  CREATE TABLE IF NOT EXISTS attempts(bucket TEXT PRIMARY KEY,expires INTEGER,hits INTEGER);
@@ -127,15 +128,64 @@ export class EagleStore extends DurableObject {
           return reply({ code: "owner_missing" }, 503);
         if (key.trim().length < 32) return reply({ code: "owner_short" }, 503);
         const b = await req.json();
-        if (
-          typeof b.secret !== "string" ||
-          !crypto.subtle.timingSafeEqual(
-            await digest(b.secret.trim()),
-            await digest(key.trim()),
-          )
-        ) {
-          this.limit("admin:" + ip, 10);
-          return reply({}, 401);
+        const token = req.headers
+          .get("cookie")
+          ?.match(/(?:^|; *)eagle_owner=([a-f0-9-]{36})($|;)/)?.[1];
+        // Key rotation invalidates existing sessions. Store only a digest.
+        const sessionHash = async (value) =>
+          hex(await digest(value + ":" + key.trim()));
+        const hash = token ? await sessionHash(token) : null;
+        const withCookie = (data, value) => {
+          const res = reply(data);
+          res.headers.set(
+            "Set-Cookie",
+            "eagle_owner=" +
+              value +
+              "; Path=/api/admin; HttpOnly; SameSite=Strict; Max-Age=" +
+              (value ? 28800 : 0) +
+              "; Secure",
+          );
+          return res;
+        };
+        if (b.op === "logout") {
+          if (hash)
+            this.sql.exec("DELETE FROM owner_sessions WHERE hash=?", hash);
+          return withCookie({}, "");
+        }
+        if ("secret" in b || b.op === "unlock") {
+          if (
+            typeof b.secret !== "string" ||
+            !crypto.subtle.timingSafeEqual(
+              await digest(b.secret.trim()),
+              await digest(key.trim()),
+            )
+          ) {
+            this.limit("admin:" + ip, 10);
+            return reply({}, 401);
+          }
+          if (b.op === "unlock") {
+            const value = crypto.randomUUID();
+            const newHash = await sessionHash(value);
+            const data = await this.admin({ op: "dashboard" });
+            this.sql.exec(
+              "DELETE FROM owner_sessions WHERE expires<=unixepoch() OR hash=?",
+              hash,
+            );
+            this.sql.exec(
+              "INSERT INTO owner_sessions VALUES(?,unixepoch()+28800)",
+              newHash,
+            );
+            return withCookie(data, value);
+          }
+        } else {
+          requireValid(
+            hash &&
+              this.rows(
+                "SELECT 1 FROM owner_sessions WHERE hash=? AND expires>unixepoch()",
+                hash,
+              ).length,
+            401,
+          );
         }
         return reply(await this.admin(b));
       } catch (e) {

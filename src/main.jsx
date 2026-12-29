@@ -1,3 +1,4 @@
+import useNavigation from "./useNavigation";
 import Journey, { shortDate } from "./Journey.jsx";
 import { BadgeCheck } from "lucide-react";
 import Owner from "./Owner.jsx";
@@ -173,6 +174,7 @@ function Scanner({ close, submit }) {
     </div>
   );
 }
+const isClient = () => /^\/client\/?$/.test(location.pathname);
 function App() {
   const channel = useRef(null);
   function broadcast() {
@@ -180,12 +182,14 @@ function App() {
   }
   effect(() => {
     if (!window.BroadcastChannel) return;
-    const ch = new BroadcastChannel("eagle-auth");
+    const ch = new BroadcastChannel("eagle-client");
     channel.current = ch;
-    ch.onmessage = () => location.reload();
+    ch.onmessage = () => {
+      if (isClient()) location.reload();
+    };
     return () => ch.close();
   }, []);
-  const [page, P] = state("home"),
+  const [page, P] = state(isClient() ? "Bookings" : "home"),
     [account, A] = state(null),
     [id, I] = state(""),
     [query, Q] = state(""),
@@ -198,11 +202,26 @@ function App() {
     [range, R] = state({ from: first, to: today }),
     [draft, F] = state(range),
     [count, C] = state(""),
-    [centre, H] = state(null),
-    [origin, O] = state("home");
+    [centre, H] = state(null);
   const seq = useRef(0),
     lock = useRef(false);
-  function go(p) {
+  const navigation = useNavigation({ page, id, data, query }, (screen) => {
+    go(screen.page, false);
+    I(screen.id);
+    D(screen.data);
+    Q(screen.query);
+    if (screen.page === "Bookings" && !account) bookings();
+  });
+  effect(() => {
+    if (isClient()) bookings(range, true);
+    const onShow = (e) => {
+      if (e.persisted && isClient()) location.reload();
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+  function go(p, push = true) {
+    if (push && p !== page) navigation.push();
     seq.current++;
     P(p);
     D(null);
@@ -214,7 +233,7 @@ function App() {
     Q("");
     window.scrollTo(0, 0);
   }
-  async function run(action, args, done = D) {
+  async function run(action, args, done = D, restoring = false) {
     const n = ++seq.current;
     B(true);
     M("");
@@ -226,7 +245,9 @@ function App() {
       if (n !== seq.current) return;
       if (e === 401 && action !== "login") {
         A(null);
-        go("Business login");
+        navigation.reset("/client");
+        go("Business login", false);
+        if (restoring) return;
       }
       M(
         e === 401
@@ -245,15 +266,19 @@ function App() {
       if (n === seq.current) B(false);
     }
   }
-  function bookings(r = range) {
-    go("Bookings");
+  function bookings(r = range, restoring = false) {
+    go("Bookings", false);
     A(null);
     R(r);
     S("");
-    run("bookings", { from: day(r.from), to: day(r.to) }, A);
+    run("bookings", { from: day(r.from), to: day(r.to) }, A, restoring);
+  }
+  function openClient() {
+    navigation.push("/client");
+    navigation.reset();
+    bookings(range, true);
   }
   function track(value, carrier, openProof = false) {
-    if (page !== "Tracking") O(page);
     go("Tracking");
     I(value);
     run("track", { id: value, carrier }, (r) => D({ ...r, openProof }));
@@ -271,15 +296,7 @@ function App() {
     }
   }, [query, page]);
   const back = () =>
-    go(
-      page === "Tracking"
-        ? origin
-        : page === "Forgot password"
-          ? "Business login"
-          : account
-            ? "Bookings"
-            : "home",
-    );
+    navigation.back(() => go(account ? "Bookings" : "home", false));
   const submit = (fn) => (e) => {
     e.preventDefault();
     fn(Object.fromEntries(new FormData(e.currentTarget)));
@@ -455,10 +472,7 @@ function App() {
                 </button>
               ))}
             </div>
-            <button
-              className="business row"
-              onClick={() => go(account ? "Bookings" : "Business login")}
-            >
+            <button className="business row" onClick={openClient}>
               <LockKeyhole />
               <div>
                 {account ? "Bookings" : "Business login"}
@@ -474,6 +488,12 @@ function App() {
         )}
         {page === "Tracking" && (
           <>
+            {account && (
+              <p>
+                {account.company} ·{" "}
+                <button onClick={back}>Back to bookings</button>
+              </p>
+            )}
             {tracking}
             {data &&
               (data.missing ? (
@@ -563,6 +583,7 @@ function App() {
             onSubmit={submit((b) =>
               login
                 ? run("login", b, () => {
+                    navigation.reset("/client");
                     broadcast();
                     bookings();
                   })
@@ -620,7 +641,10 @@ function App() {
             <button
               type="button"
               className="row center"
-              onClick={() => go("home")}
+              onClick={() => {
+                navigation.reset("/");
+                go("home", false);
+              }}
             >
               <Truck />
               Track a parcel without signing in
@@ -739,7 +763,9 @@ function App() {
                 onClick={() => {
                   I("");
                   C("");
-                  go(title === "Track a shipment" ? "home" : title);
+                  if (title === "Track a shipment") {
+                    go("Tracking");
+                  } else go(title);
                 }}
               >
                 <Icon />
@@ -754,7 +780,8 @@ function App() {
                   broadcast();
                   A(null);
                   I("");
-                  go("home");
+                  navigation.reset("/");
+                  go("home", false);
                 })
               }
             >
