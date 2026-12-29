@@ -67,26 +67,89 @@ const navItems = [
   [Truck, "Track"],
   [UserRound, "My Profile"],
 ];
-const menu = [
-  [Building2, "Branches"],
-  [Users, "Staff"],
-  [Tags, "Rate cards"],
-  [Truck, "Co-Loaders"],
-  [ChartNoAxesCombined, "Cost report"],
-  [MapPin, "Pincode Search"],
-  [Users, "My Clients"],
-  [Package, "Pickup requests"],
-  [ChartNoAxesCombined, "Total revenue"],
-  [ScanLine, "My AWB series"],
-  [IndianRupee, "Cash Booking Orders"],
-  [Wallet, "Credit Booking Orders"],
-  [Tags, "Zero-charge Shipments"],
-  [Archive, "Manifests"],
-  [Ticket, "Support Tickets"],
-  [Settings, "Settings"],
-  [Headset, "Help & Support"],
-  [LogOut, "Log out"],
-];
+const menu = {
+  Management: [
+    [Building2, "Branches"],
+    [Users, "Staff"],
+    [Users, "My Clients"],
+    [Tags, "Rate cards"],
+    [Truck, "Co-Loaders"],
+  ],
+  Shipments: [
+    [Package, "Pickup requests"],
+    [IndianRupee, "Cash Booking Orders"],
+    [Wallet, "Credit Booking Orders"],
+    [Tags, "Zero-charge Shipments"],
+    [Archive, "Manifests"],
+    [ScanLine, "My AWB series"],
+    [MapPin, "Pincode Search"],
+  ],
+  Reports: [
+    [ChartNoAxesCombined, "Total revenue"],
+    [ChartNoAxesCombined, "Cost report"],
+  ],
+  Support: [
+    [Ticket, "Support Tickets"],
+    [Settings, "Settings"],
+    [Headset, "Help & Support"],
+  ],
+};
+
+function OwnerDrawer({ Brand, branch, close, route, message }) {
+  const dialog = useRef(null);
+  React.useLayoutEffect(() => {
+    const panel = dialog.current;
+    panel.showModal();
+    return () => panel.close();
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      aria-label="Menu"
+      className="drawer"
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      onClick={(e) => {
+        if (
+          e.target === e.currentTarget &&
+          e.clientX >= e.currentTarget.getBoundingClientRect().right
+        )
+          close();
+      }}
+    >
+      <header>
+        <div className="row between">
+          <Brand />
+          <button aria-label="Close menu" onClick={close}>
+            <X />
+          </button>
+        </div>
+        <small>Owner · {branch || "All branches"}</small>
+      </header>
+      <div className="drawer-links">
+        {Object.entries(menu).map(([group, items]) => (
+          <div key={group}>
+            <h3>{group}</h3>
+            {items.map(([Icon, label]) => (
+              <button key={label} className="row" onClick={() => route(label)}>
+                <Icon aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+      {message && <p role="status">{message}</p>}
+      <button className="row sign-out" onClick={() => route("Log out")}>
+        <LogOut />
+        Log out
+      </button>
+    </dialog>
+  );
+}
+
 const tools = {
   create: "Create client",
   reset: "Reset password and enable",
@@ -391,9 +454,21 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
   const key = useRef(0);
   const trackRequest = useRef(0);
   const navigation = useNavigation(
-    { page, tracking, query, tab, filter, client, target, info, limit },
+    {
+      page,
+      tracking,
+      query,
+      tab,
+      filter,
+      client,
+      target,
+      info,
+      limit,
+      menuOpen: sheet === "Menu",
+    },
     (screen) => {
       go(screen.page, false);
+      if (screen.menuOpen) setSheet("Menu");
       setTracking(screen.tracking);
       setQuery(screen.query);
       setTab(screen.tab);
@@ -419,7 +494,8 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
   );
   const back = () => navigation.back(() => go("Home", false));
   function go(p, push = true) {
-    if (push && p !== page) navigation.push();
+    // A drawer destination takes the history entry reserved when the menu opened.
+    if (push && p !== page && sheet !== "Menu") navigation.push();
     trackRequest.current++;
 
     setPage(p);
@@ -432,6 +508,7 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
     window.scrollTo(0, 0);
   }
   function open(p) {
+    if (p === "Menu") navigation.push();
     setMessage("");
     setTerm("");
     setSheet(p);
@@ -752,6 +829,8 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
           <div className="row heading">
             <button
               aria-label={home ? "Menu" : "Back"}
+              aria-haspopup={home ? "dialog" : undefined}
+              aria-expanded={home ? sheet === "Menu" : undefined}
               onClick={() => (home ? open("Menu") : back())}
             >
               {home ? <Menu /> : <ArrowLeft />}
@@ -1456,192 +1535,188 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
           ))}
         </nav>
       )}
-      {sheet && (
-        <div className="shade" onClick={() => setSheet("")}>
-          <section
-            role="dialog"
-            aria-label={sheet}
-            className={sheet === "Menu" ? "drawer" : "bottom"}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {sheet === "Menu" ? (
-              <>
-                <header>
-                  <Brand />
-                  <small>{profile.branch || "Mumbai · Kandivali (E)"}</small>
-                </header>
-                {menu.map(([Icon, t]) =>
-                  choice(t, () => route(t), false, Icon),
+      {sheet === "Menu" ? (
+        <OwnerDrawer
+          Brand={Brand}
+          branch={branch}
+          close={back}
+          route={route}
+          message={message}
+        />
+      ) : (
+        sheet && (
+          <div className="shade" onClick={() => setSheet("")}>
+            <section
+              role="dialog"
+              aria-label={sheet}
+              className="bottom"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="row between">
+                <h2>{sheet}</h2>
+                <button aria-label="Close" onClick={() => setSheet("")}>
+                  <X />
+                </button>
+              </div>
+              {sheet === "Select date" &&
+                ranges.map((r) =>
+                  choice(
+                    r,
+                    () => {
+                      if (r === "Custom") open("Custom");
+                      else {
+                        setRange(r);
+                        setSheet("");
+                      }
+                    },
+                    r === range,
+                  ),
                 )}
-              </>
-            ) : (
-              <>
-                <div className="row between">
-                  <h2>{sheet}</h2>
-                  <button aria-label="Close" onClick={() => setSheet("")}>
-                    <X />
-                  </button>
-                </div>
-                {sheet === "Select date" &&
-                  ranges.map((r) =>
-                    choice(
-                      r,
-                      () => {
-                        if (r === "Custom") open("Custom");
-                        else {
-                          setRange(r);
-                          setSheet("");
-                        }
-                      },
-                      r === range,
-                    ),
-                  )}
-                {sheet === "Custom" && (
-                  <form
-                    className="stack"
-                    onSubmit={action((b) => {
-                      if (b.from > b.to)
-                        return setMessage(
-                          "Start must be before or equal to end.",
-                        );
-                      setCustom([b.from, b.to]);
-                      setRange("Custom");
-                      setSheet("");
-                      setMessage("");
-                    })}
-                  >
-                    {["from", "to"].map((k, i) => (
-                      <label key={k}>
-                        {i ? "To" : "From"}
-                        <input
-                          name={k}
-                          type="date"
-                          required
-                          min="1900-01-01"
-                          max={today}
-                          defaultValue={custom[i]}
-                        />
-                      </label>
-                    ))}
-                    <button className="primary">Apply</button>
-                  </form>
-                )}
-                {sheet === "New booking" &&
-                  ["Credit", "Retail", "Online"].map((k, i) => (
-                    <button
-                      key={k}
-                      className="row line option"
-                      onClick={() => go(k + " Booking")}
-                    >
-                      {i === 1 ? <Store /> : <Wallet />}
-                      <div>
-                        {k} Booking
-                        <small>
-                          {
-                            [
-                              "For account-based clients",
-                              "For walk-in/cash customers",
-                              "Record an online order",
-                            ][i]
-                          }
-                        </small>
-                      </div>
-                      <ChevronRight />
-                    </button>
+              {sheet === "Custom" && (
+                <form
+                  className="stack"
+                  onSubmit={action((b) => {
+                    if (b.from > b.to)
+                      return setMessage(
+                        "Start must be before or equal to end.",
+                      );
+                    setCustom([b.from, b.to]);
+                    setRange("Custom");
+                    setSheet("");
+                    setMessage("");
+                  })}
+                >
+                  {["from", "to"].map((k, i) => (
+                    <label key={k}>
+                      {i ? "To" : "From"}
+                      <input
+                        name={k}
+                        type="date"
+                        required
+                        min="1900-01-01"
+                        max={today}
+                        defaultValue={custom[i]}
+                      />
+                    </label>
                   ))}
-                {["Select source", "Select status"].includes(sheet) &&
-                  (sheet === "Select source"
-                    ? ["All sources", "OCR", "Website", "API | Client"]
-                    : ["All", ...statuses]
-                  ).map((s) =>
-                    choice(
-                      s,
-                      () => {
-                        setFilter(s);
-                        setSheet("");
-                      },
-                      s === filter,
-                    ),
-                  )}
-                {sheet === "Select branch" &&
-                  ["", ...branches, "Unassigned"].map((t) =>
-                    choice(
-                      t || "All branches",
-                      () => {
-                        pickBranch(t);
-                        setSheet("");
-                      },
-                      branch === t,
-                    ),
-                  )}
-                {sheet === "Select client" && (
-                  <>
-                    <input
-                      placeholder="Search client or contact"
-                      onChange={(e) => setTerm(e.target.value)}
-                    />
-                    {choice(
-                      "All clients",
-                      () => {
-                        setClient("");
-                        setSheet("");
-                      },
-                      !client,
-                    )}
-                    {clients
-                      .filter((c) => matches(term, c.company, c.user))
-                      .map((c) => (
-                        <button
-                          className="line row"
-                          key={c.user}
-                          onClick={() => {
-                            setClient(c.user);
-                            setSheet("");
-                          }}
-                        >
-                          <div>
-                            {c.company}
-                            <small>{c.user}</small>
-                          </div>
-                          {client === c.user && <CheckCircle2 />}
-                        </button>
-                      ))}
-                  </>
-                )}
-                {rules.includes(sheet) && (
-                  <LockRows
-                    selected
-                    list={pending.filter((x) => x.rule === sheet)}
-                    inspect={inspect}
-                  />
-                )}
-                {sheet === "Manifest" &&
-                  cards(
-                    orders.filter((x) => x.manifest === target.manifest),
-                    Infinity,
-                  )}
-                {sheet === "Generate ticket" && (
-                  <form
-                    className="stack"
-                    onSubmit={action((b) => save({ ...b, op: "ticket" }))}
+                  <button className="primary">Apply</button>
+                </form>
+              )}
+              {sheet === "New booking" &&
+                ["Credit", "Retail", "Online"].map((k, i) => (
+                  <button
+                    key={k}
+                    className="row line option"
+                    onClick={() => go(k + " Booking")}
                   >
-                    <p>Saved in the owner support queue.</p>
-                    <textarea
-                      name="message"
-                      required
-                      maxLength={1000}
-                      placeholder="Describe the issue"
-                    />
-                    <button className="primary" disabled={busy}>
-                      Save ticket
-                    </button>
-                  </form>
+                    {i === 1 ? <Store /> : <Wallet />}
+                    <div>
+                      {k} Booking
+                      <small>
+                        {
+                          [
+                            "For account-based clients",
+                            "For walk-in/cash customers",
+                            "Record an online order",
+                          ][i]
+                        }
+                      </small>
+                    </div>
+                    <ChevronRight />
+                  </button>
+                ))}
+              {["Select source", "Select status"].includes(sheet) &&
+                (sheet === "Select source"
+                  ? ["All sources", "OCR", "Website", "API | Client"]
+                  : ["All", ...statuses]
+                ).map((s) =>
+                  choice(
+                    s,
+                    () => {
+                      setFilter(s);
+                      setSheet("");
+                    },
+                    s === filter,
+                  ),
                 )}
-                {message && <p role="status">{message}</p>}
-              </>
-            )}
-          </section>
-        </div>
+              {sheet === "Select branch" &&
+                ["", ...branches, "Unassigned"].map((t) =>
+                  choice(
+                    t || "All branches",
+                    () => {
+                      pickBranch(t);
+                      setSheet("");
+                    },
+                    branch === t,
+                  ),
+                )}
+              {sheet === "Select client" && (
+                <>
+                  <input
+                    placeholder="Search client or contact"
+                    onChange={(e) => setTerm(e.target.value)}
+                  />
+                  {choice(
+                    "All clients",
+                    () => {
+                      setClient("");
+                      setSheet("");
+                    },
+                    !client,
+                  )}
+                  {clients
+                    .filter((c) => matches(term, c.company, c.user))
+                    .map((c) => (
+                      <button
+                        className="line row"
+                        key={c.user}
+                        onClick={() => {
+                          setClient(c.user);
+                          setSheet("");
+                        }}
+                      >
+                        <div>
+                          {c.company}
+                          <small>{c.user}</small>
+                        </div>
+                        {client === c.user && <CheckCircle2 />}
+                      </button>
+                    ))}
+                </>
+              )}
+              {rules.includes(sheet) && (
+                <LockRows
+                  selected
+                  list={pending.filter((x) => x.rule === sheet)}
+                  inspect={inspect}
+                />
+              )}
+              {sheet === "Manifest" &&
+                cards(
+                  orders.filter((x) => x.manifest === target.manifest),
+                  Infinity,
+                )}
+              {sheet === "Generate ticket" && (
+                <form
+                  className="stack"
+                  onSubmit={action((b) => save({ ...b, op: "ticket" }))}
+                >
+                  <p>Saved in the owner support queue.</p>
+                  <textarea
+                    name="message"
+                    required
+                    maxLength={1000}
+                    placeholder="Describe the issue"
+                  />
+                  <button className="primary" disabled={busy}>
+                    Save ticket
+                  </button>
+                </form>
+              )}
+              {message && <p role="status">{message}</p>}
+            </section>
+          </div>
+        )
       )}
       {scan && (
         <Scanner

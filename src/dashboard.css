@@ -429,8 +429,7 @@
   align-items: end;
   justify-content: center;
 }
-.desk .bottom,
-.desk .drawer {
+.desk .bottom {
   width: min(100%, 620px);
   background: var(--paper);
   padding: 16px 20px 30px;
@@ -469,27 +468,90 @@
 .bottom .option:nth-child(3) > svg:first-child {
   color: #188653;
 }
-.desk .drawer {
-  margin-right: auto;
-  width: min(82%, 360px);
-  height: 100dvh;
-  max-height: 100dvh;
-  padding: 0 16px;
-  border-radius: 0;
+html:has(.drawer[open]) {
+  overflow: hidden;
 }
-.drawer header {
-  margin: 0 -16px;
-  padding: 25px 16px;
+.desk .drawer[open] {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: min(89vw, 360px);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 6px 0 24px #0002;
+}
+.drawer::backdrop {
+  background: #0008;
+}
+.desk .drawer header {
+  padding: calc(14px + env(safe-area-inset-top)) 12px 14px 18px;
   border-radius: 0;
 }
 .drawer .brand {
-  margin-bottom: 10px;
+  margin: 0;
 }
-.drawer .line svg {
+.drawer header > small {
+  margin-top: 10px;
+}
+.drawer header button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.drawer-links {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 10px 12px;
+}
+.drawer-links h3 {
+  margin: 0;
+  padding: 16px 10px 5px;
+  font-size: 11px;
   color: var(--gray);
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
-.drawer button:last-child {
+.drawer-links > div + div {
+  margin-top: 8px;
+  border-top: 1px solid var(--edge);
+}
+.desk .drawer button.row {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px;
+  text-align: left;
+  gap: 14px;
+  font-weight: 500;
+  color: inherit;
+  border-radius: 10px;
+}
+.drawer button.row svg {
+  flex: none;
+  color: var(--link);
+}
+.drawer button.row:is(:hover, :focus-visible, :active) {
+  background: var(--soft);
+}
+.desk .drawer button.sign-out {
+  border-top: 1px solid var(--edge);
+  padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+  border-radius: 0;
   color: #b62a2c;
+  font-weight: 600;
+}
+.desk.night .drawer .sign-out {
+  color: #ffa8ab;
+}
+.drawer .sign-out svg {
+  color: inherit;
 }
 .desk .booking details {
   padding: 12px;
