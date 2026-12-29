@@ -1,12 +1,35 @@
 name: Set owner key
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/owner.yml']
 permissions:
   contents: read
-concurrency: eagle-production
 jobs:
-  configure:
+  validate:
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the owner key without printing it
+        env:
+          OWNER_KEY: ${{ secrets.ADMIN_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          function fail(message) {
+            console.error('::error::' + message);
+            process.exit(1);
+          }
+          const key = process.env.OWNER_KEY?.trim();
+          if (!key) fail('ADMIN_KEY is missing or empty. Add it under Settings > Secrets and variables > Actions > Repository secrets.');
+          if (/[\r\n]/.test(key)) fail('ADMIN_KEY contains multiple lines. Replace it with a single line.');
+          if (key.length < 32) fail('ADMIN_KEY is too short. Generate a 40-character random password and update the repository secret.');
+          if (key.length > 256) fail('ADMIN_KEY exceeds 256 characters. Use a 40-character random password.');
+          JS
+  configure:
+    needs: validate
+    concurrency: eagle-production
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Install the owner secret on the live Worker
