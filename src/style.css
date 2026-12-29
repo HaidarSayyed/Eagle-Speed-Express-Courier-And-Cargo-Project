@@ -1,0 +1,561 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f5f7fb;
+  color: #141c2a;
+  font:
+    14px/1.5 Montserrat,
+    sans-serif;
+  --navy: #153567;
+  --ice: #e8f0fc;
+  --gray: #636b79;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  min-width: 0;
+  padding: 0;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--navy);
+}
+button:hover {
+  filter: brightness(0.93);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button:active {
+  transform: translateY(1px);
+}
+svg {
+  display: block;
+  flex: none;
+}
+svg.lucide {
+  width: 21px;
+  height: 21px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+h3 {
+  font-size: 14px;
+  margin: 24px 0 13px;
+}
+p,
+small {
+  color: var(--gray);
+  font-weight: 400;
+}
+small {
+  display: block;
+  font-size: 12px;
+}
+.wrap {
+  max-width: 620px;
+  padding: 20px 16px;
+  margin: auto;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.between {
+  justify-content: space-between;
+}
+.center {
+  justify-content: center;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.stack > small {
+  margin: -11px 0 2px 20px;
+}
+.right {
+  align-self: flex-end;
+  margin-right: 10px;
+}
+header {
+  background: var(--navy);
+  color: white;
+}
+header button {
+  color: inherit;
+}
+header small,
+.home,
+.login {
+  color: #c3d1e8;
+}
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  gap: 16px;
+  min-height: 32px;
+}
+.title + .field {
+  margin-top: 16px;
+}
+.home,
+.login {
+  font-size: 16px;
+}
+.home .wrap,
+.login .wrap {
+  padding: 26px 24px 72px;
+}
+.brand {
+  color: white;
+  font-weight: 700;
+  margin-bottom: 20px;
+  gap: 12px;
+}
+.brand small {
+  letter-spacing: 0.6px;
+}
+.landing {
+  margin-top: -68px;
+}
+.card,
+.business {
+  border-radius: 17px;
+  padding: 18px;
+  background: white;
+  box-shadow: 0 7px 24px #15356710;
+  border: 1px solid #eaeef2;
+  text-align: left;
+  color: inherit;
+}
+.card svg,
+i,
+.business {
+  color: var(--navy);
+}
+.field {
+  background: white;
+  border: 1px solid #d9dde2;
+  border-radius: 14px;
+  padding: 0 13px;
+  color: var(--gray);
+  height: 56px;
+  position: relative;
+  gap: 15px;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 400;
+}
+.field > svg {
+  color: var(--gray);
+}
+.field input {
+  flex: 1;
+  height: 100%;
+  outline: 0;
+  color: #151d2a;
+}
+.field span {
+  position: absolute;
+  left: 49px;
+  pointer-events: none;
+  max-width: calc(100% - 92px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.field:focus-within {
+  box-shadow: inset 0 0 0 1px var(--navy);
+  border-color: var(--navy);
+}
+.field input:not(:placeholder-shown) + span,
+.field:focus-within span {
+  display: none;
+}
+.stack:not(.card) > .field input[inputmode]:focus + span {
+  display: block;
+  background: white;
+  top: -10px;
+  left: 16px;
+  font-size: 12px;
+  color: var(--navy);
+  padding: 0 4px;
+}
+.field button svg {
+  color: #111;
+  width: 23px;
+  height: 23px;
+}
+.primary {
+  background: var(--navy);
+  color: white;
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 16px;
+  min-height: 54px;
+}
+.services {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+.services button {
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+}
+.services p {
+  font-size: 12px;
+  margin-top: 4px;
+}
+i {
+  background: var(--ice);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  font-style: normal;
+  flex: none;
+}
+.services i {
+  margin-bottom: 11px;
+}
+.business {
+  margin-top: 16px;
+  width: 100%;
+  background: var(--ice);
+  border: none;
+  box-shadow: none;
+  padding: 15px 17px;
+}
+.business small {
+  margin-top: 3px;
+}
+.row > .lucide-chevron-right,
+aside small,
+.date {
+  margin-left: auto;
+}
+.login {
+  background:
+    radial-gradient(circle at 88% 9%, #ffffff0d 118px, transparent 119px),
+    radial-gradient(circle at 0 68%, #ffffff0d 84px, transparent 85px),
+    var(--navy);
+}
+.login .wrap {
+  padding-bottom: 60px;
+}
+.login h1 {
+  margin: 32px 0 10px;
+  color: white;
+}
+.sheet {
+  margin-top: -30px;
+  padding: 27px 24px;
+  background: white;
+  border-radius: 28px 28px 0 0;
+  min-height: 70vh;
+  font-weight: 600;
+}
+.sheet p {
+  margin-bottom: 12px;
+}
+.sheet .center {
+  margin-top: 12px;
+}
+.empty {
+  text-align: center;
+  padding: 52px 16px;
+}
+.empty i {
+  margin: auto;
+  border-radius: 50%;
+  width: 80px;
+  height: 80px;
+}
+.empty svg {
+  width: 37px;
+  height: 37px;
+}
+.empty h3 {
+  font-size: 16px;
+  margin: 16px 0 7px;
+}
+.stack button.card {
+  padding: 15px 18px;
+}
+.date {
+  background: #ffffff20;
+  padding: 8px 10px;
+  border-radius: 10px;
+  gap: 5px;
+  font-size: 13px;
+}
+.date svg {
+  width: 16px;
+}
+.list {
+  padding: 0;
+  overflow: hidden;
+  margin: 9px 0 20px;
+}
+.list button {
+  width: 100%;
+  padding: 14px 17px;
+  text-align: left;
+  display: block;
+  position: relative;
+  border-bottom: 1px solid #eee;
+  font-size: 12px;
+}
+.list button:before {
+  content: "";
+  position: absolute;
+  inset: 14px auto 14px 0;
+  background: #2062c7;
+  width: 4px;
+  border-radius: 0 5px 5px 0;
+}
+.list strong {
+  font-size: 16px;
+  color: #141c2a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list p {
+  margin: 6px 0;
+  gap: 4px;
+  color: #232935;
+  font-size: 14px;
+}
+.list svg {
+  width: 14px;
+  color: var(--gray);
+}
+em,
+mark {
+  font-style: normal;
+  border-radius: 14px;
+  background: var(--ice);
+  padding: 5px 9px;
+  color: #175cbd;
+  font-size: 11px;
+  font-weight: 700;
+  flex: none;
+}
+mark {
+  background: #f6f8fb;
+  color: var(--gray);
+  border-radius: 5px;
+  margin-right: 7px;
+  padding: 4px 8px;
+}
+.overlay,
+.calendar,
+.scanner {
+  position: fixed;
+  inset: 0;
+  background: #0008;
+  z-index: 5;
+  overflow: auto;
+}
+aside {
+  background: white;
+  width: min(78%, 350px);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0 20px 20px 0;
+  overflow: hidden;
+}
+aside header {
+  padding: 25px 20px;
+  margin-bottom: 8px;
+}
+aside i {
+  border-radius: 50%;
+  background: white;
+}
+aside button {
+  padding: 13px;
+  margin: 0 8px;
+  font-size: 16px;
+  font-weight: 400;
+}
+aside button:first-of-type {
+  background: var(--ice);
+  border-radius: 12px;
+}
+aside button:last-of-type {
+  color: #b42f2f;
+  margin-top: auto;
+  border-top: 1px solid #eee;
+}
+.calendar {
+  background: white;
+}
+.calendar .wrap {
+  max-width: 440px;
+}
+.calendar .row {
+  margin-bottom: 18px;
+}
+.calendar .rdp-root {
+  margin-top: 20px;
+  --rdp-accent-color: var(--navy);
+  --rdp-accent-background-color: var(--ice);
+  --rdp-day_button-width: 36px;
+  --rdp-day_button-height: 36px;
+}
+.calendar .rdp-months,
+.calendar .rdp-month,
+.calendar table {
+  width: 100%;
+  max-width: none;
+}
+.calendar .rdp-day_button {
+  margin: auto;
+}
+.scanner {
+  background: #202328;
+  color: white;
+  overflow: hidden;
+}
+.scanner video {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  height: 100%;
+  width: 100%;
+}
+.frame {
+  position: absolute;
+  left: 50%;
+  top: 39%;
+  transform: translate(-50%, -50%);
+  width: min(78%, 540px);
+  aspect-ratio: 1.82;
+  border: 3px solid white;
+  border-radius: 22px;
+  box-shadow: 0 0 0 150vh #0006;
+}
+.scanner > .row {
+  position: relative;
+  padding: 24px;
+  font-size: 16px;
+}
+.scanner > .row button {
+  color: white;
+}
+.scanner form {
+  position: absolute;
+  bottom: 0;
+  background: white;
+  color: #171c23;
+  width: 100%;
+  padding: 20px;
+  border-radius: 24px 24px 0 0;
+}
+.scanner form > .row {
+  margin-top: 14px;
+}
+.scanner .primary {
+  padding-inline: 24px;
+}
+[role="status"]:not(:empty),
+.card + section,
+.card + p,
+main > .card + .card {
+  margin-top: 16px;
+}
+main {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 700px) {
+  .home .wrap {
+    padding-top: 50px;
+  }
+  .services button {
+    padding: 22px;
+  }
+  .services p,
+  small {
+    font-size: 14px;
+  }
+  .card {
+    padding: 24px;
+  }
+  body,
+  h3 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 365px) {
+  .wrap {
+    padding-inline: 12px;
+  }
+  .field,
+  .field input,
+  .title {
+    font-size: 14px;
+  }
+  .services button {
+    padding: 12px;
+  }
+  .date {
+    padding: 6px;
+  }
+  .title {
+    gap: 9px;
+  }
+  .list button {
+    padding-inline: 12px;
+  }
+  em {
+    font-size: 10px;
+  }
+  .sheet {
+    padding-inline: 16px;
+  }
+}
+.business small {
+  font-size: 11px;
+}
+.business {
+  gap: 8px;
+  padding-inline: 14px;
+}
+.scanner .field {
+  gap: 8px;
+  padding-inline: 9px;
+  font-size: 14px;
+}
+.scanner .field span {
+  left: 38px;
+  max-width: calc(100% - 40px);
+}
+.field:not(:has(button)) span {
+  max-width: calc(100% - 54px);
+}
