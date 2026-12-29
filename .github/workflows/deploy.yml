@@ -63,3 +63,18 @@ jobs:
           status=$(curl -sS -o /dev/null -w '%{http_code}' "$URL/api/bookings" -H 'Content-Type: application/json' -d '{"from":"2026-01-01","to":"2026-12-31"}' -b 'session=invalid-session')
           test "$status" = 401
           curl -fsS "$URL/api/track" -H 'Content-Type: application/json' -d '{"id":"EAGLE-HEALTH-CHECK"}' | grep -F '"missing":true'
+      - name: Check owner configuration without credentials
+        env:
+          URL: ${{ needs.publish.outputs.url }}
+        run: |
+          status=$(curl -sS -o "$RUNNER_TEMP/owner.json" -w '%{http_code}' "$URL/api/admin" -H 'Content-Type: application/json' -d '{}')
+          case "$status" in
+            401) echo "Owner endpoint requires credentials" ;;
+            503)
+              case "$(jq -r .code "$RUNNER_TEMP/owner.json")" in
+                owner_missing) echo "::warning::Production Worker is missing ADMIN_KEY" ;;
+                owner_short) echo "::warning::Production ADMIN_KEY is too short" ;;
+                *) exit 1 ;;
+              esac ;;
+            *) exit 1 ;;
+          esac

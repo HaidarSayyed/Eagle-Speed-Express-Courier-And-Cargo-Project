@@ -36,6 +36,8 @@ const shipment = {
 };
 await send("bookings", dates, "", 401);
 await send("admin", { op: "list" }, "", 401);
+await send("admin", { op: "list", secret: crypto.randomUUID() }, "", 401);
+await send("admin", { op: "list", secret: " " + secret + " " });
 for (const user of [a, b])
   await admin("create", {
     user,

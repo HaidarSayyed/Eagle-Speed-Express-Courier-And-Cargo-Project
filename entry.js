@@ -85,14 +85,17 @@ export class EagleStore extends DurableObject {
     const ip = req.headers.get("CF-Connecting-IP") || "local";
     if (action === "admin") {
       try {
-        if (!this.env.ADMIN_KEY || this.env.ADMIN_KEY.length < 32)
-          return reply({}, 503);
+        const key = this.env.ADMIN_KEY;
+        if (typeof key !== "string" || !key.trim())
+          return reply({ code: "owner_missing" }, 503);
+        if (key.trim().length < 32)
+          return reply({ code: "owner_short" }, 503);
         const b = await req.json();
         if (
           typeof b.secret !== "string" ||
           !crypto.subtle.timingSafeEqual(
-            await digest(b.secret),
-            await digest(this.env.ADMIN_KEY),
+            await digest(b.secret.trim()),
+            await digest(key.trim()),
           )
         ) {
           this.limit("admin:" + ip, 10);

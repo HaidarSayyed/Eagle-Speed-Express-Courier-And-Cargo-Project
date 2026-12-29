@@ -46,6 +46,11 @@ async function api(path, data = {}) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
+  if (path === "admin" && res.status === 503) {
+    const error = await res.json().catch(() => null);
+    if (["owner_missing", "owner_short"].includes(error?.code))
+      throw error.code;
+  }
   if (!res.ok) throw res.status;
   return res.json();
 }
@@ -168,7 +173,9 @@ function Scanner({ close, submit }) {
 }
 function App() {
   const channel = useRef(null);
-  function broadcast() { channel.current?.postMessage("refresh"); }
+  function broadcast() {
+    channel.current?.postMessage("refresh");
+  }
   effect(() => {
     if (!window.BroadcastChannel) return;
     const ch = new BroadcastChannel("eagle-auth");
@@ -776,5 +783,9 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")).render(
-  location.pathname === "/owner" ? <Owner api={api} Brand={Brand} /> : <App />,
+  ["/owner", "/owner/"].includes(location.pathname) ? (
+    <Owner api={api} Brand={Brand} />
+  ) : (
+    <App />
+  ),
 );

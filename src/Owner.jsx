@@ -36,14 +36,26 @@ export default function Owner({ api, Brand }) {
         form.reset();
       }
     } catch (err) {
-      if (!secret || err === 401) set("");
+      if (
+        !secret ||
+        err === 401 ||
+        err === "owner_missing" ||
+        err === "owner_short"
+      ) {
+        set("");
+        select("list");
+      }
       note(
         {
           401: "Owner key rejected.",
           409: "This record already exists.",
           404: "Check the user ID and shipment.",
           400: "Check your entries.",
-          503: "Set the ADMIN_KEY secret in Cloudflare to enable owner access.",
+          owner_missing:
+            "The live eagle-speed-express Worker has no ADMIN_KEY. Add it in Settings → Variables and Secrets and deploy.",
+          owner_short:
+            "Cloudflare saved your owner key, but it is too short. Replace ADMIN_KEY with at least 32 random characters and deploy.",
+          503: "Owner access is temporarily unavailable. Please retry shortly.",
           429: "Too many attempts. Try again in ten minutes.",
         }[err] || "Unable to save.",
       );
@@ -77,7 +89,9 @@ export default function Owner({ api, Brand }) {
           >
             {field("secret", "Owner key", {
               type: "password",
-              autoComplete: "off",
+              autoComplete: "current-password",
+              autoCapitalize: "none",
+              spellCheck: false,
             })}
             <button className="primary" disabled={busy}>
               Unlock

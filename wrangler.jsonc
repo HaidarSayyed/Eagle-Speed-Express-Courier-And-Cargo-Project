@@ -1,6 +1,7 @@
 {
   "name": "eagle-speed-express",
   "main": "entry.js",
+  "keep_vars": true,
   "durable_objects": {
     "bindings": [{ "name": "STORE", "class_name": "EagleStore" }],
   },
