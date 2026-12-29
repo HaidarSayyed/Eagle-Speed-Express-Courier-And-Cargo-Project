@@ -1,0 +1,46 @@
+name: Set owner key
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: eagle-production
+jobs:
+  configure:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install the owner secret on the live Worker
+        env:
+          OWNER_KEY: ${{ secrets.ADMIN_KEY }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const { OWNER_KEY, ACCOUNT, TOKEN } = process.env;
+          const key = OWNER_KEY?.trim();
+          if (!key || key.length < 32 || key.length > 256 || /[\r\n]/.test(key)) {
+            throw Error('Save a single-line ADMIN_KEY of 32–256 random characters in repository Actions secrets.');
+          }
+          if (!ACCOUNT || !TOKEN) throw Error('Missing Cloudflare deployment credentials.');
+          const endpoint = 'https://api.cloudflare.com/client/v4/accounts/' +
+            encodeURIComponent(ACCOUNT) + '/workers/scripts/eagle-speed-express/secrets';
+          const response = await fetch(endpoint, {
+            method: 'PUT',
+            redirect: 'error',
+            headers: {Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json'},
+            body: JSON.stringify({ name: 'ADMIN_KEY', type: 'secret_text', text: key })
+          });
+          if (!response.ok || !(await response.json()).success) {
+            throw Error('Cloudflare could not save the Worker secret. HTTP ' + response.status);
+          }
+          JS
+      - name: Verify that the live owner panel requires the configured key
+        run: |
+          for i in {1..10}; do
+            status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' https://eagle-speed-express.eagleautomation76.workers.dev/api/admin)
+            if [ "$status" = 401 ]; then exit 0; fi
+            if [ "$status" != 503 ]; then break; fi
+            sleep 5
+          done
+          echo "::error::Could not confirm owner configuration on the live Worker"
+          exit 1
