@@ -806,7 +806,7 @@ function App() {
 }
 createRoot(document.getElementById("root")).render(
   ["/owner", "/owner/"].includes(location.pathname) ? (
-    <Owner api={api} Brand={Brand} />
+    <Owner api={api} Brand={Brand} Scanner={Scanner} />
   ) : (
     <App />
   ),

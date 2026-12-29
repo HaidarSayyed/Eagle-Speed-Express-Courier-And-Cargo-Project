@@ -70,6 +70,10 @@ export class EagleStore extends DurableObject {
  CREATE TABLE IF NOT EXISTS events(carrier TEXT,id TEXT,status TEXT,time TEXT,FOREIGN KEY(carrier,id) REFERENCES shipments(carrier,id));
  CREATE INDEX IF NOT EXISTS event_log ON events(carrier,id);
  CREATE TABLE IF NOT EXISTS proofs(carrier TEXT,id TEXT,image TEXT NOT NULL,PRIMARY KEY(carrier,id),FOREIGN KEY(carrier,id) REFERENCES shipments(carrier,id));
+ CREATE TABLE IF NOT EXISTS order_info(carrier TEXT,id TEXT,kind TEXT,paise INTEGER,details TEXT,created TEXT,PRIMARY KEY(carrier,id),FOREIGN KEY(carrier,id) REFERENCES shipments(carrier,id));
+ CREATE TABLE IF NOT EXISTS owner_files(carrier TEXT,id TEXT,image TEXT,PRIMARY KEY(carrier,id),FOREIGN KEY(carrier,id) REFERENCES shipments(carrier,id));
+ CREATE TABLE IF NOT EXISTS owner_settings(singleton INTEGER PRIMARY KEY,branch TEXT,city TEXT,pin TEXT,wallet INTEGER);
+ CREATE TABLE IF NOT EXISTS tickets(number INTEGER PRIMARY KEY,message TEXT,state TEXT,created TEXT);
  CREATE TABLE IF NOT EXISTS pickups(user TEXT REFERENCES clients(user),key TEXT,count INTEGER,address TEXT,created INTEGER,PRIMARY KEY(user,key));
  `);
     if (!this.rows("PRAGMA table_info(events)").some((c) => c.name === "hub"))
@@ -235,17 +239,125 @@ export class EagleStore extends DurableObject {
   }
   async admin(b) {
     const { op, password, company, address = "", carrier, id, status } = b;
+    if (op === "dashboard")
+      return {
+        ...(await this.admin({ op: "list" })),
+        profile:
+          this.rows("SELECT branch,city,pin,wallet FROM owner_settings")[0] ||
+          {},
+        tickets: this.rows("SELECT * FROM tickets ORDER BY number DESC"),
+        orders: this
+          .rows(`SELECT s.carrier,s.id,s.owner,s.date,s.name,s.destination,s.type,s.service,s.status,c.company,i.kind,i.paise,i.created,
+       json_extract(i.details,'$.mode') AS mode,json_extract(i.details,'$.grams') AS grams,
+       json_extract(i.details,'$.manifest') AS manifest,json_extract(i.details,'$.source') AS source,
+       json_extract(i.details,'$.origin') AS origin,json_extract(i.details,'$.sender') AS sender,
+       json_extract(i.details,'$.rule') AS rule,json_extract(i.details,'$.deadline') AS deadline
+       FROM shipments s JOIN clients c ON c.user=s.owner LEFT JOIN order_info i USING(carrier,id)
+       ORDER BY s.date DESC, s.rowid DESC`),
+      };
+    if (op === "profile") {
+      requireValid(
+        clean(b.branch).trim() &&
+          clean(b.city).trim() &&
+          /^[1-9]\d{5}$/.test(b.pin),
+      );
+      requireValid(b.wallet === null || Number.isSafeInteger(b.wallet));
+      this.sql.exec(
+        "INSERT OR REPLACE INTO owner_settings VALUES(1,?,?,?,?)",
+        b.branch,
+        b.city,
+        b.pin,
+        b.wallet,
+      );
+      return { ok: true };
+    }
+    if (op === "ticket") {
+      if (b.number) {
+        requireValid(["Pending", "In progress", "Resolved"].includes(b.state));
+        this.sql.exec(
+          "UPDATE tickets SET state=? WHERE number=?",
+          b.state,
+          b.number,
+        );
+      } else {
+        requireValid(
+          typeof b.message === "string" &&
+            b.message.trim() &&
+            b.message.length <= 1000,
+        );
+        this.sql.exec(
+          "INSERT INTO tickets(message,state,created) VALUES(?,'Pending',?)",
+          b.message,
+          new Date().toISOString(),
+        );
+      }
+      return { ok: true };
+    }
+    if (op === "details") {
+      const [record] = this.rows(
+        "SELECT details,image FROM order_info LEFT JOIN owner_files USING(carrier,id) WHERE carrier=? AND id=?",
+        carrier,
+        id,
+      );
+      return { ...JSON.parse(record?.details || "{}"), image: record?.image };
+    }
+    if (op === "followup") {
+      requireValid(
+        b.rule === "" ||
+          (["DRS Pending Lock", "Undelivered Pendency Lock"].includes(b.rule) &&
+            Number.isFinite(Date.parse(b.deadline))),
+      );
+      requireValid(
+        this.rows(
+          "SELECT 1 FROM shipments WHERE carrier=? AND id=?",
+          carrier,
+          id,
+        ).length,
+        404,
+      );
+      this.sql.exec(
+        `INSERT INTO order_info VALUES(?,?,'Credit',NULL,json_object('rule',?,'deadline',?),NULL)
+        ON CONFLICT(carrier,id) DO UPDATE SET details=json_patch(order_info.details,excluded.details)`,
+        carrier,
+        id,
+        b.rule,
+        b.rule ? b.deadline : null,
+      );
+      return { ok: true };
+    }
+    if (op === "billing") {
+      requireValid(Number.isSafeInteger(b.paise) && b.paise >= 0);
+      requireValid(
+        this.rows(
+          "SELECT 1 FROM shipments WHERE carrier=? AND id=?",
+          carrier,
+          id,
+        ).length,
+        404,
+      );
+      this.sql.exec(
+        `INSERT INTO order_info VALUES(?,?,'Credit',?,'{}',NULL) ON CONFLICT(carrier,id) DO UPDATE SET paise=excluded.paise`,
+        carrier,
+        id,
+        b.paise,
+      );
+      return { ok: true };
+    }
     if (op === "list")
       return {
         clients: this.rows(
-          "SELECT user,company,enabled,recovery FROM clients ORDER BY user",
+          "SELECT user,company,enabled,recovery FROM clients WHERE user!='@retail' ORDER BY user",
         ),
         pickups: this.rows(
           "SELECT user,count,address,created FROM pickups ORDER BY created DESC LIMIT 100",
         ),
       };
-    const user = b.user.trim().toLowerCase();
-    requireValid(/^[a-z0-9_.-]{3,64}$/.test(user) && clean(user));
+    const retail = op === "book" && b.kind === "Retail";
+    const user = retail ? "@retail" : b.user.trim().toLowerCase();
+    requireValid(
+      (user === "@retail" && (retail || op === "update" || op === "pod")) ||
+        (/^[a-z0-9_.-]{3,64}$/.test(user) && clean(user)),
+    );
     const exists = () =>
       this.rows("SELECT user FROM clients WHERE user=?", user).length;
     if (op === "create" || op === "reset") {
@@ -308,7 +420,7 @@ export class EagleStore extends DurableObject {
       );
     } else if (op === "book" || op === "update") {
       requireValid(
-        exists() &&
+        (retail || exists()) &&
           carriers.includes(carrier) &&
           typeof id === "string" &&
           /^[a-zA-Z0-9-]{1,64}$/.test(id),
@@ -318,6 +430,17 @@ export class EagleStore extends DurableObject {
       requireValid(statuses.includes(next));
       this.ctx.storage.transactionSync(() => {
         if (op === "book") {
+          if (retail)
+            this.sql.exec(
+              "INSERT OR IGNORE INTO clients(user,company,address,salt,hash,enabled) VALUES('@retail','Retail','','','',0)",
+            );
+          requireValid(
+            retail ||
+              this.rows(
+                "SELECT 1 FROM clients WHERE user=? AND enabled=1",
+                user,
+              ).length,
+          );
           const { name, destination, type, service, date } = b;
           requireValid(
             [name, destination, type, service].every((v) => clean(v).trim()) &&
@@ -344,6 +467,66 @@ export class EagleStore extends DurableObject {
             service,
             next,
           );
+          if (b.kind) {
+            const d = b.details;
+            requireValid(
+              ["Credit", "Retail", "Online"].includes(b.kind) &&
+                Number.isSafeInteger(b.paise) &&
+                b.paise >= 0,
+            );
+            requireValid(
+              d &&
+                Number.isSafeInteger(d.grams) &&
+                d.grams > 0 &&
+                Number.isSafeInteger(d.value) &&
+                d.value >= 0 &&
+                JSON.stringify(d).length < 10000,
+            );
+            requireValid(
+              /^[1-9]\d{5}$/.test(d.pin) &&
+                /^\d{10}$/.test(d.mobile) &&
+                d.address?.trim() &&
+                d.content?.trim(),
+            );
+            requireValid(
+              retail
+                ? d.sender?.trim() &&
+                    d.senderAddress?.trim() &&
+                    /^\d{10}$/.test(d.senderMobile) &&
+                    /^[1-9]\d{5}$/.test(d.senderPin)
+                : d.department?.trim(),
+            );
+            requireValid(
+              ["Air", "Surface"].includes(d.mode) &&
+                (!d.rule ||
+                  (["DRS Pending Lock", "Undelivered Pendency Lock"].includes(
+                    d.rule,
+                  ) &&
+                    Number.isFinite(Date.parse(d.deadline)))),
+            );
+            this.sql.exec(
+              "INSERT INTO order_info VALUES(?,?,?,?,?,?)",
+              carrier,
+              id,
+              b.kind,
+              b.paise,
+              JSON.stringify(d),
+              time,
+            );
+            if (b.image) {
+              requireValid(
+                typeof b.image === "string" &&
+                  b.image.length <= 1400000 &&
+                  b.image.startsWith("data:image/jpeg;base64,/9j/"),
+              );
+              this.sql.exec(
+                "INSERT INTO owner_files VALUES(?,?,?)",
+                carrier,
+                id,
+                b.image,
+              );
+            }
+          }
         } else {
           const sent = [
             "Dispatched",

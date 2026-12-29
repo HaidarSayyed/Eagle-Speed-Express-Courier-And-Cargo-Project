@@ -1,0 +1,606 @@
+.desk {
+  --paper: white;
+  --ink: #141c2a;
+  --edge: #dce1e9;
+  --bg: #f4f6fb;
+  --link: #163765;
+  --soft: #edf1f8;
+  background: var(--bg);
+  min-height: 100dvh;
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.desk.night {
+  --paper: #1e293b;
+  --ink: #eef3fc;
+  --edge: #3c4961;
+  --bg: #10192b;
+  --link: #cfdef7;
+  --soft: #273753;
+  --gray: #b6c1d3;
+  color-scheme: dark;
+}
+.desk button {
+  color: var(--link);
+}
+.desk header {
+  background: #133567;
+  border-radius: 0 0 26px 26px;
+  color: white;
+}
+.desk header button,
+.desk .primary,
+.desk .cash button,
+.desk .locks > div:first-child button {
+  color: white;
+}
+.desk > .wrap,
+.desk > header > .wrap {
+  padding: 14px 16px;
+}
+.desk > header > .wrap {
+  padding: 17px 13px 13px;
+}
+.desk .heading {
+  min-height: 40px;
+  font-weight: 700;
+  font-size: 16px;
+  margin: 0 5px;
+}
+.heading > div {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.heading small {
+  color: #b7c7de;
+  margin-top: 3px;
+  font-size: 11px;
+}
+.desk .filter,
+.desk .find,
+.desk input:not([type="checkbox"]),
+.desk select,
+.desk textarea {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+}
+.desk .filter {
+  font-weight: 600;
+  gap: 7px;
+  font-size: 13px;
+  background: transparent;
+}
+.desk .filter svg {
+  width: 16px;
+  height: 17px;
+}
+.desk .filter svg:last-child {
+  margin-left: auto;
+}
+.desk header .filter {
+  background: white;
+  border: none;
+  color: var(--navy);
+  width: auto;
+  border-radius: 30px;
+  padding: 7px 10px;
+  font-size: 12px;
+  flex: none;
+}
+.desk header .find {
+  margin-top: 14px;
+  background: white;
+  color: var(--navy);
+  border: none;
+}
+.desk .find {
+  padding: 6px 6px 6px 13px;
+  gap: 12px;
+}
+.desk .find input:not([type="checkbox"]) {
+  flex: 1;
+  padding: 8px 0;
+  background: none;
+  border: none;
+  color: inherit;
+}
+.desk .find button {
+  background: var(--navy);
+  color: white;
+  border-radius: 10px;
+  padding: 9px;
+}
+.desk main.wrap {
+  padding-bottom: 110px;
+  gap: 12px;
+}
+.desk .tile,
+.desk .locks,
+.desk .booking details,
+.desk .owner .card {
+  display: block;
+  text-align: left;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 14px;
+  border-radius: 17px;
+  border: 1px solid var(--edge);
+  min-width: 0;
+}
+.desk .tile.stack {
+  display: flex;
+}
+.desk .locks {
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 6px 16px #142b5310;
+  border: 0;
+}
+.locks > div:first-child {
+  background: #b55409;
+  color: white;
+  padding: 12px 15px;
+  gap: 16px;
+}
+.locks > div:first-child button:first-child {
+  flex: 1;
+  font-weight: 700;
+  text-align: left;
+}
+.locks > div:first-child small {
+  color: #ffead9;
+  font-size: 11px;
+}
+.locks span {
+  font-size: 9px;
+  background: #ffffff38;
+  padding: 3px 5px;
+  border-radius: 9px;
+  vertical-align: 2px;
+}
+.desk .line {
+  padding: 14px 0;
+  text-align: left;
+  width: 100%;
+  color: inherit;
+  font-weight: 500;
+  border-bottom: 1px solid var(--edge);
+  gap: 13px;
+}
+.desk .line:last-child {
+  border-bottom: none;
+}
+.desk .line > svg:last-child,
+.desk .line > em,
+.desk .line > strong {
+  margin-left: auto;
+}
+.desk .locks .line {
+  padding: 9px 13px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.locks i {
+  width: 34px;
+  height: 34px;
+  background: #f9eae0;
+  color: #ac530a;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.locks .line small {
+  font-size: 11px;
+  color: #af5305;
+  gap: 5px;
+  font-weight: 600;
+}
+.locks .line small svg {
+  width: 12px;
+  height: 13px;
+}
+.locks .line:last-child i {
+  background: #f9e7e8;
+  color: #b82d32;
+}
+.locks .line:last-child small {
+  color: #c53a3a;
+}
+.desk .two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cash {
+  background: #133567;
+  color: white;
+  border-radius: 19px;
+  padding: 12px;
+}
+.cash small {
+  color: #cedbf1;
+  font-size: 11px;
+}
+.cash button {
+  font-size: 12px;
+}
+.cash h1,
+.totals h1 {
+  font-size: 22px;
+  margin-top: 3px;
+}
+.delta {
+  color: #c4d0e6;
+  font-size: 11px;
+  margin: 6px 0 12px;
+}
+.delta b {
+  background: #177451;
+  color: white;
+  border-radius: 20px;
+  padding: 3px 7px;
+  margin-right: 6px;
+}
+.delta b.negative {
+  background: #bd2628;
+}
+.cash .two button {
+  background: #ffffff14;
+  text-align: left;
+  border-radius: 13px;
+  padding: 9px;
+}
+.cash .two span {
+  font-size: 11px;
+  gap: 4px;
+  color: #d7e2f6;
+}
+.cash .two svg {
+  height: 13px;
+  width: 13px;
+  margin-left: auto;
+}
+.cash h2 {
+  font-size: 19px;
+  margin: 5px 0;
+}
+.desk u {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: white;
+}
+.cash .two button + button u,
+.cash .two button + button .meter div {
+  background: #ffa800;
+}
+.meter {
+  border-radius: 12px;
+  background: #ffffff30;
+  height: 4px;
+  margin-top: 8px;
+  display: flex;
+  overflow: hidden;
+}
+.meter div {
+  background: white;
+}
+.desk .cash .line {
+  margin-top: 12px;
+  border-top: 1px solid #ffffff25;
+  color: #cbd8ec;
+  padding: 10px 0 0;
+  font-size: 13px;
+  gap: 7px;
+}
+.cash strong {
+  color: white;
+}
+.desk .totals {
+  padding: 12px;
+}
+.totals .meter {
+  height: 8px;
+  background: var(--edge);
+  margin: 13px 0 7px;
+}
+.totals u {
+  margin-right: 4px;
+  border-radius: 50%;
+}
+.totals small,
+.desk .shipment small {
+  font-size: 11px;
+}
+.totals .meter div,
+.totals .row u {
+  background: #187446;
+}
+.totals .meter div:nth-child(2),
+.totals .row div:nth-child(2) u {
+  background: #c02e32;
+}
+.totals .meter div:last-child,
+.totals .row div:last-child u {
+  background: #8991a4;
+}
+.desk .toggle,
+.desk .tabs {
+  display: flex;
+  padding: 4px;
+  background: var(--edge);
+  border-radius: 12px;
+}
+.toggle button,
+.tabs button {
+  flex: 1;
+  font-size: 13px;
+  padding: 8px 0;
+}
+.toggle .active {
+  background: var(--paper);
+  box-shadow: 0 2px 7px #142b5315;
+  border-radius: 9px;
+}
+.desk .tabs {
+  background: none;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  padding: 0;
+}
+.tabs .active {
+  border-bottom: 3px solid var(--link);
+  font-weight: 700;
+}
+.desk .shipment {
+  width: 100%;
+  padding: 12px;
+}
+.shipment .row:nth-child(2) {
+  margin: 7px 0;
+}
+.shipment .row:nth-child(2) > div {
+  flex: 1;
+}
+.shipment .row:nth-child(2) > div:last-child {
+  text-align: right;
+}
+.shipment .row svg {
+  color: var(--gray);
+  width: 15px;
+}
+.shipment em.green {
+  background: #e4f4ec;
+  color: #187446;
+}
+.desk nav,
+.formBar {
+  display: flex;
+  justify-content: space-evenly;
+  width: min(620px, 100%);
+  background: var(--paper);
+  border-top: 1px solid var(--edge);
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 5px max(10px, env(safe-area-inset-bottom));
+  z-index: 2;
+  box-shadow: 0 -4px 16px #15274c08;
+}
+.desk nav button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  color: var(--gray);
+  font-size: clamp(9px, 2.7vw, 12px);
+  gap: 6px;
+  white-space: nowrap;
+  font-weight: 400;
+}
+.desk nav button:nth-child(3) {
+  flex: 1.35;
+}
+.desk nav button:nth-child(3) svg {
+  width: 31px;
+  height: 31px;
+}
+.desk nav .selected {
+  color: var(--link);
+  font-weight: 700;
+}
+.desk .shade {
+  position: fixed;
+  inset: 0;
+  background: #0008;
+  z-index: 6;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+}
+.desk .bottom,
+.desk .drawer {
+  width: min(100%, 620px);
+  background: var(--paper);
+  padding: 16px 20px 30px;
+  border-radius: 26px 26px 0 0;
+  overflow: auto;
+  max-height: 94dvh;
+}
+.bottom:before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: var(--gray);
+  width: 30px;
+  border-radius: 4px;
+  margin: 0 auto 22px;
+}
+.bottom h2 {
+  font-size: 17px;
+  margin: 6px 0;
+}
+.bottom > .row:first-child {
+  margin-bottom: 15px;
+}
+.desk .bottom .line {
+  border: none;
+  padding: 16px 0;
+}
+.desk .bottom .option {
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 9px;
+  font-weight: 600;
+  color: var(--link);
+}
+.bottom .option:nth-child(3) > svg:first-child {
+  color: #188653;
+}
+.desk .drawer {
+  margin-right: auto;
+  width: min(82%, 360px);
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 0 16px;
+  border-radius: 0;
+}
+.drawer header {
+  margin: 0 -16px;
+  padding: 25px 16px;
+  border-radius: 0;
+}
+.drawer .brand {
+  margin-bottom: 10px;
+}
+.drawer .line svg {
+  color: var(--gray);
+}
+.drawer button:last-child {
+  color: #b62a2c;
+}
+.desk .booking details {
+  padding: 12px;
+}
+.desk summary {
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 0;
+}
+.desk summary i {
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+}
+.desk summary svg {
+  width: 17px;
+  height: 17px;
+}
+.desk summary > svg {
+  margin-left: auto;
+}
+.desk details[open] summary > svg {
+  transform: rotate(180deg);
+}
+.desk label {
+  display: block;
+  margin-top: 10px;
+}
+.desk label.row {
+  display: flex;
+}
+.desk label input,
+.desk label select {
+  margin-top: 6px;
+}
+.desk sup {
+  color: #ba352d;
+}
+.desk .awb {
+  position: relative;
+}
+.awb button {
+  position: absolute;
+  right: 12px;
+  bottom: 13px;
+}
+.formBar {
+  gap: 10px;
+  padding: 10px;
+}
+.formBar button {
+  flex: 1;
+  border: 1px solid var(--link);
+  border-radius: 14px;
+}
+.formBar .primary {
+  flex: 2;
+}
+.desk .notice {
+  background: var(--soft);
+  padding: 12px;
+  border-radius: 14px;
+}
+.desk .tile .brand {
+  background: var(--navy);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 0;
+}
+.desk .owner {
+  padding: 0;
+}
+.desk .owner input {
+  color: var(--ink);
+}
+.desk .scanner {
+  z-index: 9;
+}
+@media (min-width: 640px) {
+  .desk main.wrap {
+    gap: 16px;
+  }
+  .desk .cash,
+  .desk .tile {
+    padding: 20px;
+  }
+  .desk .locks .line {
+    padding: 12px 20px;
+  }
+  .desk .heading > div {
+    font-size: 17px;
+  }
+  .desk .cash small,
+  .desk .totals small,
+  .desk .shipment small,
+  .desk .cash .two span {
+    font-size: 13px;
+  }
+}
+.desk summary small {
+  color: #b4550a;
+  margin-top: 4px;
+}
+.desk details[open] summary small {
+  display: none;
+}
+.desk .booking + .overlay {
+  z-index: 100;
+}
+.desk .notice {
+  position: sticky;
+  top: 5px;
+  z-index: 4;
+}

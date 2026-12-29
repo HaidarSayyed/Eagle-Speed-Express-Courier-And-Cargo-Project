@@ -1,3 +1,4 @@
+import Dashboard from "./Dashboard.jsx";
 import React, { useState } from "react";
 import { carriers, statuses } from "../worker.js";
 const operations = {
@@ -5,17 +6,25 @@ const operations = {
   create: "Create client",
   reset: "Reset password and enable",
   disable: "Disable client",
-  book: "Record booking",
+
   update: "Record tracking event",
   pod: "Upload proof of delivery",
 };
-export default function Owner({ api, Brand }) {
-  const [secret, set] = useState(""),
-    [op, select] = useState("list"),
+export default function Owner({
+  api,
+  Brand,
+  Scanner,
+  ownerKey,
+  initial = "list",
+  target,
+  afterSave,
+}) {
+  const [secret, set] = useState(ownerKey || ""),
+    [op, select] = useState(initial),
     [result, show] = useState(null),
     [busy, wait] = useState(false),
     [message, note] = useState("");
-  const shipment = ["book", "update", "pod"].includes(op);
+  const shipment = ["update", "pod"].includes(op);
   async function send(e) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -43,7 +52,7 @@ export default function Owner({ api, Brand }) {
       }
       const r = await api("admin", {
         ...values,
-        op,
+        op: !secret ? "dashboard" : op,
         secret: secret || values.secret,
       });
       if (op === "list") {
@@ -52,8 +61,10 @@ export default function Owner({ api, Brand }) {
       } else {
         note("Saved.");
         form.reset();
+        afterSave?.();
       }
     } catch (err) {
+      if (ownerKey && err === 401) return location.reload();
       if (
         !secret ||
         err === 401 ||
@@ -90,14 +101,27 @@ export default function Owner({ api, Brand }) {
       </label>
     );
   }
+  if (secret && !ownerKey)
+    return (
+      <Dashboard
+        api={api}
+        initial={result}
+        secret={secret}
+        Scanner={Scanner}
+        Tools={Owner}
+        Brand={Brand}
+      />
+    );
   return (
     <>
-      <header>
-        <div className="wrap">
-          <Brand />
-          <h1>Owner access</h1>
-        </div>
-      </header>
+      {!ownerKey && (
+        <header>
+          <div className="wrap">
+            <Brand />
+            <h1>Owner access</h1>
+          </div>
+        </header>
+      )}
       <main className="wrap owner">
         {!result && !secret ? (
           <form
@@ -118,24 +142,6 @@ export default function Owner({ api, Brand }) {
           </form>
         ) : (
           <>
-            <div className="row between">
-              <select
-                disabled={busy}
-                value={op}
-                onChange={(e) => {
-                  select(e.target.value);
-                  show(null);
-                  note("");
-                }}
-              >
-                {Object.entries(operations).map(([v, t]) => (
-                  <option key={v} value={v}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-              <button onClick={() => location.reload()}>Lock</button>
-            </div>
             <form
               className="stack card"
               key={op}
@@ -144,7 +150,9 @@ export default function Owner({ api, Brand }) {
             >
               {op !== "list" &&
                 field("user", "User ID", {
-                  pattern: "[a-zA-Z0-9_.\\-]{3,64}",
+                  defaultValue: target?.owner,
+                  readOnly: !!target,
+                  pattern: target ? undefined : "[a-zA-Z0-9_.\\-]{3,64}",
                   title:
                     "3–64 letters, digits, periods, underscores or hyphens",
                 })}
@@ -165,22 +173,13 @@ export default function Owner({ api, Brand }) {
                 <>
                   <label>
                     Carrier
-                    <select name="carrier">
+                    <select name="carrier" defaultValue={target?.carrier}>
                       {carriers.map((c) => (
                         <option key={c}>{c}</option>
                       ))}
                     </select>
                   </label>
-                  {field("id", "Document number")}
-                </>
-              )}
-              {op === "book" && (
-                <>
-                  {field("date", "Booking date", { type: "date" })}
-                  {field("name", "Recipient")}
-                  {field("destination", "Destination city")}
-                  {field("type", "Shipment type")}
-                  {field("service", "Service")}
+                  {field("id", "Document number", { defaultValue: target?.id })}
                 </>
               )}
               {op === "pod" && (
@@ -220,34 +219,10 @@ export default function Owner({ api, Brand }) {
                 {op === "list" ? "Refresh" : operations[op]}
               </button>
             </form>
-            {result && (
-              <>
-                <h3>Clients ({result.clients.length})</h3>
-                {result.clients.map((c) => (
-                  <div className="card" key={c.user}>
-                    <b>{c.company}</b> · {c.user}
-                    <p>
-                      {c.enabled ? "Active" : "Disabled"}
-                      {c.recovery ? " · Recovery requested" : ""}
-                    </p>
-                  </div>
-                ))}
-                <h3>Latest pickups ({result.pickups.length})</h3>
-                {result.pickups.map((p, i) => (
-                  <div className="card" key={i}>
-                    <b>
-                      {p.user} · {p.count} parcel(s)
-                    </b>
-                    <p>{p.address}</p>
-                    {new Date(p.created * 1000).toLocaleString()}
-                  </div>
-                ))}
-              </>
-            )}
           </>
         )}
         <p role="status">{message}</p>
-        <a href="/">Return to tracking</a>
+        {!ownerKey && <a href="/">Return to tracking</a>}
       </main>
     </>
   );

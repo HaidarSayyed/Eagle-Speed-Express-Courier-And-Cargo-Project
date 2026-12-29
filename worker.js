@@ -7,6 +7,9 @@ export const statuses = [
   "Out for delivery",
   "Delivered",
   "Exception",
+  "Undelivered",
+  "RTO",
+  "Cancelled",
 ];
 const pin = /^[1-9]\d{5}$/,
   awb = /^[A-Za-z0-9-]{1,64}$/;

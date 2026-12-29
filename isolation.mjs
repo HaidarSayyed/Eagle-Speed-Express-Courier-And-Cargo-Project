@@ -89,6 +89,56 @@ const pickups = (await admin("list")).pickups.filter((p) =>
 );
 assert.equal(pickups.length, 2);
 assert(pickups.every((p) => p.address === "Address " + p.user));
+const counter = {
+  ...shipment,
+  id: "cash-" + tag,
+  kind: "Retail",
+  paise: 12550,
+  image,
+  details: {
+    sender: "Private sender",
+    senderPin: "400101",
+    senderMobile: "9123456789",
+    senderAddress: "Owner only",
+    pin: "400001",
+    mobile: "9876543210",
+    address: "Test",
+    mode: "Surface",
+    grams: 1234,
+    value: 0,
+    content: "Documents",
+  },
+};
+await send("admin", { secret, op: "book", ...counter, paise: -1 }, "", 400);
+await admin("book", counter);
+const dashboard = await admin("dashboard");
+const cash = dashboard.orders.find((x) => x.id === counter.id);
+assert.equal(cash.owner, "@retail");
+assert.equal(cash.paise, 12550);
+assert(!dashboard.clients.some((x) => x.user === "@retail"));
+assert.equal((await admin("details", counter)).image, image);
+await send("admin", { op: "details", ...counter }, ca, 401);
+assert(
+  !(await send("bookings", dates, ca)).rows.some((x) => x.id === counter.id),
+);
+const publicInfo = JSON.stringify(
+  await send("track", { id: counter.id, carrier: counter.carrier }),
+);
+for (const field of ["grams", "paise", "Private sender", "9876543210", image])
+  assert(!publicInfo.includes(field));
+await admin("followup", {
+  ...counter,
+  rule: "DRS Pending Lock",
+  deadline: "2026-01-02T00:00:00Z",
+});
+assert.equal((await admin("details", counter)).rule, "DRS Pending Lock");
+await admin("followup", { ...counter, rule: "" });
+assert.equal((await admin("details", counter)).grams, 1234);
+await admin("billing", { ...counter, paise: 12000 });
+assert.equal(
+  (await admin("dashboard")).orders.find((x) => x.id === cash.id).kind,
+  "Retail",
+);
 await admin("reset", { user: a, password: crypto.randomUUID() });
 await send("bookings", dates, ca, 401);
 await send("login", { user: a, password }, "", 401);

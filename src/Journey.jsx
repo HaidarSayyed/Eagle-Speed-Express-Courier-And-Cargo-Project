@@ -35,6 +35,9 @@ const descriptions = {
   "In transit": "Shipment is in transit",
   "Out for delivery": "Shipment is out for delivery",
   Delivered: "Order has been delivered",
+  Undelivered: "Delivery was unsuccessful",
+  RTO: "Return to origin",
+  Cancelled: "Shipment cancelled",
   Exception: "A shipment exception was reported",
 };
 function Panel({ icon: Icon, title, items }) {
