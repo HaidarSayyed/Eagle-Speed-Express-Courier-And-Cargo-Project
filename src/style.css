@@ -559,3 +559,23 @@ main {
 .field:not(:has(button)) span {
   max-width: calc(100% - 54px);
 }
+.owner input,
+.owner select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cad4e4;
+  border-radius: 10px;
+  background: white;
+  color: var(--navy);
+  font: inherit;
+  margin: 6px 0;
+}
+.owner .row {
+  margin-bottom: 14px;
+}
+.owner a {
+  display: block;
+  text-align: center;
+  margin: 22px;
+}

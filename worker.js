@@ -13,7 +13,7 @@ const pin = /^[1-9]\d{5}$/,
 function check(ok, status = 502) {
   if (!ok) throw status;
 }
-function clean(s) {
+export function clean(s) {
   check(
     typeof s === "string" &&
       s.length <= 200 &&
@@ -76,7 +76,7 @@ export async function handle(request, call, dev = false) {
           return reply({ ok: true });
         }
         check(typeof password === "string" && password.length <= 256, 400);
-        const r = await run({ user, password });
+        const r = await call(action, { user, password }, token);
         check(/^[\w.-]{16,3000}$/.test(r.token));
         return reply({}, 200, r.token);
       }
@@ -196,23 +196,19 @@ export async function handle(request, call, dev = false) {
       );
   }
 }
-export default {
-  fetch(request, env) {
-    return handle(request, async (action, args, session) => {
-      check(env.OPS_URL?.startsWith("https://") && env.OPS_TOKEN);
-      const res = await fetch(env.OPS_URL + "/" + action, {
-        method: "POST",
-        redirect: "error",
-        headers: {
-          Authorization: "Bearer " + env.OPS_TOKEN,
-          "Content-Type": "application/json",
-          ...(session ? { "X-Session": session } : {}),
-        },
-        body: JSON.stringify(args),
-        signal: AbortSignal.timeout(4800),
-      });
-      check(res.ok, res.status);
-      return res.json();
-    });
-  },
-};
+export async function upstream(env, action, args, session) {
+  check(env.OPS_URL?.startsWith("https://") && env.OPS_TOKEN);
+  const res = await fetch(env.OPS_URL + "/" + action, {
+    method: "POST",
+    redirect: "error",
+    headers: {
+      Authorization: "Bearer " + env.OPS_TOKEN,
+      "Content-Type": "application/json",
+      ...(session ? { "X-Session": session } : {}),
+    },
+    body: JSON.stringify(args),
+    signal: AbortSignal.timeout(4800),
+  });
+  check(res.ok, res.status);
+  return res.json();
+}

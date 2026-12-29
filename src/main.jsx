@@ -1,3 +1,4 @@
+import Owner from "./Owner.jsx";
 import React, { useState as state, useEffect as effect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -166,6 +167,15 @@ function Scanner({ close, submit }) {
   );
 }
 function App() {
+  const channel = useRef(null);
+  function broadcast() { channel.current?.postMessage("refresh"); }
+  effect(() => {
+    if (!window.BroadcastChannel) return;
+    const ch = new BroadcastChannel("eagle-auth");
+    channel.current = ch;
+    ch.onmessage = () => location.reload();
+    return () => ch.close();
+  }, []);
   const [page, P] = state("home"),
     [account, A] = state(null),
     [id, I] = state(""),
@@ -542,7 +552,12 @@ function App() {
           <form
             className="stack"
             onSubmit={submit((b) =>
-              login ? run("login", b, () => bookings()) : run("recover", b),
+              login
+                ? run("login", b, () => {
+                    broadcast();
+                    bookings();
+                  })
+                : run("recover", b),
             )}
           >
             <h2>
@@ -707,6 +722,7 @@ function App() {
               className="row"
               onClick={() =>
                 run("logout", {}, () => {
+                  broadcast();
                   A(null);
                   I("");
                   go("home");
@@ -759,4 +775,6 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  location.pathname === "/owner" ? <Owner api={api} Brand={Brand} /> : <App />,
+);

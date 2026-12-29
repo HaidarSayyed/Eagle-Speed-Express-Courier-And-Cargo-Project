@@ -1,6 +1,10 @@
 {
   "name": "eagle-speed-express",
-  "main": "worker.js",
+  "main": "entry.js",
+  "durable_objects": {
+    "bindings": [{ "name": "STORE", "class_name": "EagleStore" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EagleStore"] }],
   "compatibility_date": "2026-01-01",
   "assets": {
     "directory": "dist",

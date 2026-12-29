@@ -20,6 +20,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Check SQLite tenant isolation locally
+        run: |
+          npx wrangler dev --local --port 8799 --var ADMIN_KEY:local-testing-only-do-not-use-in-production > "$RUNNER_TEMP/local.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:8799/ > /dev/null
+          node isolation.mjs
       - id: deploy
         shell: bash
         run: |
@@ -49,3 +56,10 @@ jobs:
           URL: ${{ needs.publish.outputs.url }}
         run: |
           curl -fsSL --retry 6 --retry-all-errors --retry-delay 8 --max-time 15 "$URL" | grep -F 'Eagle Speed Express'
+      - name: Verify database protects client records
+        env:
+          URL: ${{ needs.publish.outputs.url }}
+        run: |
+          status=$(curl -sS -o /dev/null -w '%{http_code}' "$URL/api/bookings" -H 'Content-Type: application/json' -d '{"from":"2026-01-01","to":"2026-12-31"}' -b 'session=invalid-session')
+          test "$status" = 401
+          curl -fsS "$URL/api/track" -H 'Content-Type: application/json' -d '{"id":"EAGLE-HEALTH-CHECK"}' | grep -F '"missing":true'
