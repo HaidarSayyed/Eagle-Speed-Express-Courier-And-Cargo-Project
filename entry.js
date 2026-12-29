@@ -1,6 +1,33 @@
 import { DurableObject } from "cloudflare:workers";
 import { handle, clean, upstream, carriers, statuses } from "./worker.js";
 
+// Delivery collection is unsupported, including on legacy booking requests.
+function hasDeliveryCollection(fields) {
+  return Object.entries(fields).some(([key, value]) => {
+    const field = key.replace(/[^a-z]/gi, "").toLowerCase();
+    if (
+      /^(?:is)?(?:cod|cashondelivery|collectondelivery)(?:amount|charge|charges|enabled|mode|value)?$/.test(
+        field,
+      )
+    )
+      return true;
+    return (
+      [
+        "type",
+        "service",
+        "mode",
+        "payment",
+        "paymentmode",
+        "paymenttype",
+        "paymentmethod",
+      ].includes(field) &&
+      /\b(?:c[.\s-]*o[.\s-]*d|(?:cash|collect)[\s-]*on[\s-]*delivery)\b/i.test(
+        String(value).replaceAll("_", " "),
+      )
+    );
+  });
+}
+
 const bytes = (s) => new TextEncoder().encode(s);
 const digest = (s) => crypto.subtle.digest("SHA-256", bytes(s));
 const hex = (b) =>
@@ -430,6 +457,10 @@ export class EagleStore extends DurableObject {
       requireValid(statuses.includes(next));
       this.ctx.storage.transactionSync(() => {
         if (op === "book") {
+          requireValid(
+            !hasDeliveryCollection(b) &&
+              !hasDeliveryCollection(b.details ?? {}),
+          );
           if (retail)
             this.sql.exec(
               "INSERT OR IGNORE INTO clients(user,company,address,salt,hash,enabled) VALUES('@retail','Retail','','','',0)",

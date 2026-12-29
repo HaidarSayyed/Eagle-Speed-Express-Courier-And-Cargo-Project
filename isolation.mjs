@@ -45,6 +45,13 @@ for (const user of [a, b])
     address: "Address " + user,
     password,
   });
+for (const invalid of [
+  { service: "COD" },
+  { paymentMode: "Cash on delivery" },
+  { codAmount: 5000 },
+]) {
+  await send("admin", { secret, op: "book", ...shipment, ...invalid }, "", 400);
+}
 await admin("book", shipment);
 await admin("update", { ...shipment, status: "Dispatched" });
 const track = await send("track", { id: shipment.id });
@@ -75,7 +82,25 @@ assert.deepEqual(await send("pod", shipment, ca), { image });
 const delivered = await send("track", shipment);
 assert.equal(delivered.events[0].hub, "Delhi");
 assert(!JSON.stringify(delivered).includes(image));
+await admin("billing", { ...shipment, paise: 987654 });
 const [row] = (await send("bookings", dates, ca)).rows;
+assert.deepEqual(Object.keys(row).sort(), [
+  "carrier",
+  "date",
+  "deliveredAt",
+  "destination",
+  "dispatched",
+  "hasPod",
+  "id",
+  "name",
+  "service",
+  "status",
+  "type",
+]);
+assert.doesNotMatch(
+  JSON.stringify([row, await send("track", shipment)]),
+  /987654|paise|rateCard|sellingRate|purchaseRate|charges/i,
+);
 assert(row.hasPod && row.deliveredAt === delivered.events[0].time);
 assert(!row.image);
 const key = crypto.randomUUID();
@@ -110,6 +135,17 @@ const counter = {
   },
 };
 await send("admin", { secret, op: "book", ...counter, paise: -1 }, "", 400);
+await send(
+  "admin",
+  {
+    secret,
+    op: "book",
+    ...counter,
+    details: { ...counter.details, cod: true },
+  },
+  "",
+  400,
+);
 await admin("book", counter);
 const dashboard = await admin("dashboard");
 const cash = dashboard.orders.find((x) => x.id === counter.id);
