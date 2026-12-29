@@ -24,7 +24,7 @@ for (const { id, carrier, status } of records)
     assert(!r.name && !r.owner);
   });
 test("ambiguity, saved, unknown and unavailable", async () => {
-  assert.equal((await send("track", { id: "00099" })).choices.length, 4);
+  assert.equal((await send("track", { id: "00099" })).choices.length, 5);
   assert((await send("track", { id: "ES0007" })).saved);
   assert((await send("track", { id: "missing" })).missing);
   await send("track", { id: "OFFLINE" }, "", 503);
@@ -42,7 +42,7 @@ test("sessions, ownership, date ranges and pickup retries", async () => {
     const date = result.rows[0].date;
     assert.equal(
       (await send("bookings", { from: date, to: date }, cookie)).rows.length,
-      4,
+      5,
     );
     for (const count of [0, -1, 1.5, "", null])
       await send("pickup", { count, key: crypto.randomUUID() }, cookie, 400);

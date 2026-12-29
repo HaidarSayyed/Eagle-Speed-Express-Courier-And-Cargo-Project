@@ -1,3 +1,4 @@
+import Staff from "./Staff";
 import useNavigation from "./useNavigation";
 import Journey, { shortDate } from "./Journey.jsx";
 import { BadgeCheck } from "lucide-react";
@@ -244,6 +245,8 @@ function App() {
     } catch (e) {
       if (n !== seq.current) return;
       if (e === 401 && action !== "login") {
+        setSite("");
+        setTeam("");
         A(null);
         navigation.reset("/client");
         go("Business login", false);
@@ -332,8 +335,53 @@ function App() {
   const login = page === "Business login",
     book = page === "Bookings",
     home = page === "home";
+  const [site, setSite] = state(""),
+    [team, setTeam] = state("");
+  const locations = account?.locations || [];
+  const chosen = locations.find((x) => x.site === +site);
+  const departments = chosen?.departments || [];
+  const locationFields = locations.length > 0 && (
+    <div className="locationFields">
+      <select
+        aria-label="Client location"
+        value={site}
+        required={!book}
+        onChange={(e) => {
+          setSite(e.target.value);
+          setTeam("");
+        }}
+      >
+        <option value="">
+          {book ? "All locations" : "Choose pickup location"}
+        </option>
+        {locations.map((x) => (
+          <option key={x.site} value={x.site}>
+            {x.branch} · {x.location}
+          </option>
+        ))}
+      </select>
+      {!!departments.length && (
+        <select
+          aria-label="Department"
+          value={team}
+          required={!book}
+          onChange={(e) => setTeam(e.target.value)}
+        >
+          <option value="">
+            {book ? "All departments" : "Select department"}
+          </option>
+          {departments.map((d) => (
+            <option key={d}>{d}</option>
+          ))}
+        </select>
+      )}
+    </div>
+  );
   const rows =
     account?.rows
+      .filter(
+        (x) => (!site || x.site === +site) && (!team || x.department === team),
+      )
       .filter((x) => x.id.toLowerCase().includes(search.trim().toLowerCase()))
       .sort((a, b) => b.date.localeCompare(a.date)) || [];
   const groups = Object.groupBy(rows, (x) => x.date);
@@ -341,15 +389,19 @@ function App() {
   async function pickup() {
     if (lock.current || !valid) return;
     lock.current = true;
-    const k = "pickup:" + account.user + ":" + count;
+    const k = "pickup:" + account.user + ":" + count + ":" + site + ":" + team;
     try {
       const key = localStorage.getItem(k) || crypto.randomUUID();
       localStorage.setItem(k, key);
-      await run("pickup", { key, count: +count }, (r) => {
-        localStorage.removeItem(k);
-        D(r);
-        C("");
-      });
+      await run(
+        "pickup",
+        { key, count: +count, site: site ? +site : null, department: team },
+        (r) => {
+          localStorage.removeItem(k);
+          D(r);
+          C("");
+        },
+      );
     } catch {
       M("Enable browser storage to request pickup.");
     } finally {
@@ -653,6 +705,7 @@ function App() {
         )}
         {book && (
           <>
+            {locationFields}
             {!account && !busy && (
               <button onClick={() => bookings()}>Retry bookings</button>
             )}
@@ -681,6 +734,13 @@ function App() {
                           <MapPin />
                           {x.destination}
                         </p>
+                        {x.branch && (
+                          <small>
+                            {[x.branch, x.location, x.department]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </small>
+                        )}
                         <mark>{x.type}</mark>
                         <mark>{x.service}</mark>
                         {x.deliveredAt && (
@@ -712,6 +772,7 @@ function App() {
             <div className="card">Pickup accepted by Eagle Operations.</div>
           ) : (
             <form className="card stack" onSubmit={submit(pickup)}>
+              {locationFields}
               Number of parcels
               <Field
                 icon={PackagePlus}
@@ -778,6 +839,8 @@ function App() {
               onClick={() =>
                 run("logout", {}, () => {
                   broadcast();
+                  setSite("");
+                  setTeam("");
                   A(null);
                   I("");
                   navigation.reset("/");
@@ -832,7 +895,9 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")).render(
-  ["/owner", "/owner/"].includes(location.pathname) ? (
+  /^\/(staff|booking|driver|care)\/?$/.test(location.pathname) ? (
+    <Staff api={api} Brand={Brand} Scanner={Scanner} />
+  ) : ["/owner", "/owner/"].includes(location.pathname) ? (
     <Owner api={api} Brand={Brand} Scanner={Scanner} />
   ) : (
     <App />

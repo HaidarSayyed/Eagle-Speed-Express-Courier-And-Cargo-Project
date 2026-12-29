@@ -1,3 +1,7 @@
+import { quote } from "../tariffs";
+import { money } from "./metrics";
+import LabelScan from "./LabelScan";
+import { branches } from "../branches";
 import React, { useState } from "react";
 import {
   Building2,
@@ -14,6 +18,14 @@ import { carriers } from "../worker";
 import { ist } from "./metrics";
 export default function Booking({
   kind,
+  directory,
+  branch,
+  fixedBranch = false,
+  account,
+  selectedSite,
+  selectedTeam,
+  courier,
+  call,
   clients,
   profile,
   save,
@@ -23,25 +35,81 @@ export default function Booking({
   orders,
   read,
 }) {
+  const [reviewing, review] = useState(false);
   const retail = kind === "Retail";
+  const { sites, teams, offices, mappings } = directory;
+  const initialBranch =
+    branch || sites.find((x) => x.site === +selectedSite)?.branch || "";
+  const officePin = (b) =>
+    offices.find((x) => x.branch === b)?.pin ||
+    (b === "Mumbai" ? profile.pin || "400101" : "");
+  const [generating, G] = useState(false);
   const [v, set] = useState({
-    carrier: carriers[0],
+    carrier: courier || "Shree Maruti",
+    branch: initialBranch,
+    user: retail ? "" : account,
+    site: retail ? "" : selectedSite,
+    department: retail ? "" : selectedTeam,
     date: ist(),
     service: "Standard",
     type: "DOX",
     mode: "Surface",
-    origin: profile.city || "Mumbai",
-    senderPin: profile.pin || "400101",
+    origin: initialBranch,
+    senderPin: officePin(initialBranch),
     grams: retail ? 50 : "",
     value: 0,
-    source: "Website",
+    source: kind === "Online" ? "Website" : "Manual",
   });
   const [scan, S] = useState(false),
     [error, E] = useState(""),
     [loading, L] = useState(false);
   function change(name, value) {
-    set((old) => ({ ...old, [name]: value }));
+    set((old) => {
+      const patch = { [name]: value };
+      if (name === "branch")
+        Object.assign(patch, {
+          origin: value,
+          senderPin: officePin(value),
+          site: "",
+          department: "",
+          user: "",
+        });
+      if (name === "user") Object.assign(patch, { site: "", department: "" });
+      if (
+        [
+          "user",
+          "site",
+          "department",
+          "branch",
+          "carrier",
+          "mode",
+          "service",
+          "type",
+          "grams",
+          "destination",
+          "date",
+        ].includes(name)
+      )
+        patch.amount = "";
+      if (name === "site") patch.department = "";
+      if ((name === "carrier" || name === "branch") && old.generated)
+        Object.assign(patch, { id: "", generated: false });
+      if (name === "id") patch.generated = false;
+      if (name === "carrier") patch.mode = "Surface";
+      return { ...old, ...patch };
+    });
   }
+  const allSites = sites.filter((x) => x.account === v.user);
+  const locations = allSites.filter((x) => x.branch === v.branch);
+  const departments = teams
+    .filter((x) => x.site === +v.site)
+    .map((x) => x.department);
+  const mapped = mappings.filter(
+    (x) =>
+      x.site === +v.site &&
+      x.carrier === v.carrier &&
+      (!x.department || x.department === v.department),
+  );
   function field(name, title, options = null, props = {}) {
     const attrs = {
       name,
@@ -82,25 +150,50 @@ export default function Booking({
       placeholder: "10-digit number",
     };
   const awb = (
-    <div className="awb">
-      {field("id", "AWB number", null, {
-        pattern:
-          v.carrier === "Shree Maruti"
-            ? retail
-              ? "[0-9]{11}|[0-9]{14}"
-              : "[0-9]{14}"
-            : "[A-Za-z0-9\\-]{1,64}",
-        placeholder:
-          v.carrier === "Shree Maruti"
-            ? retail
-              ? "11 or 14 digits"
-              : "14-digit AWB number"
-            : "Enter or scan AWB",
-      })}
-      <button type="button" aria-label="Scan barcode" onClick={() => S(true)}>
-        <QrCode />
-      </button>
-    </div>
+    <>
+      <div className="awb">
+        {field("id", "AWB number", null, {
+          pattern:
+            v.carrier === "Shree Maruti"
+              ? retail
+                ? "[0-9]{11}|[0-9]{14}"
+                : "[0-9]{14}"
+              : "[A-Za-z0-9\\-]{1,64}",
+          placeholder:
+            v.carrier === "Shree Maruti"
+              ? retail
+                ? "11 or 14 digits"
+                : "14-digit AWB number"
+              : "Enter or scan AWB",
+        })}
+        <button type="button" aria-label="Scan barcode" onClick={() => S(true)}>
+          <QrCode />
+        </button>
+      </div>
+      {v.carrier === "Eagle Speed" && (
+        <button
+          type="button"
+          disabled={!v.branch || generating || !!v.id}
+          onClick={async () => {
+            G(true);
+            try {
+              const r = await call({ op: "number", branch: v.branch });
+              set((old) =>
+                old.branch === v.branch && old.carrier === v.carrier && !old.id
+                  ? { ...old, id: r.id, generated: true }
+                  : old,
+              );
+            } catch {
+              E("Could not generate AWB.");
+            } finally {
+              G(false);
+            }
+          }}
+        >
+          Generate Eagle AWB
+        </button>
+      )}
+    </>
   );
   function group(Icon, title, body, open = false) {
     const keys = {
@@ -136,11 +229,19 @@ export default function Booking({
       </details>
     );
   }
+  const price = retail ? null : quote(directory.cards || [], v);
   const history = orders.filter(
-    (x) => v.user && x.owner === v.user && x.created,
+    (x) =>
+      v.user &&
+      x.owner === v.user &&
+      x.created &&
+      x.branch === v.branch &&
+      (x.site || 0) === +v.site &&
+      x.department === v.department,
   );
   async function submit(e) {
     e.preventDefault();
+    if (reviewing || busy || loading) return;
     E("");
     L(true);
     const file = e.currentTarget.elements.photo.files[0];
@@ -169,10 +270,18 @@ export default function Booking({
         type,
         service,
         amount,
+        branch,
+        site,
+        department,
         ...details
       } = v;
       await save({
         op: "book",
+        card:
+          price && price.paise === Math.round(amount * 100) ? price.card : null,
+        branch,
+        site: site ? +site : null,
+        department,
         kind,
         id,
         carrier,
@@ -194,13 +303,27 @@ export default function Booking({
         },
       });
     } catch {
-      E("Unable to prepare the attachment. Choose a smaller image.");
+      E("Check the deadline or choose a smaller attachment.");
     } finally {
       L(false);
     }
   }
   return (
     <>
+      <LabelScan
+        onReview={review}
+        retail={retail}
+        values={v}
+        apply={(fields) =>
+          set((old) => ({
+            ...old,
+            ...fields,
+            amount: fields.destination ? "" : old.amount,
+            generated: fields.id ? false : old.generated,
+            source: "OCR",
+          }))
+        }
+      />
       <form
         className="booking stack"
         onSubmit={submit}
@@ -213,21 +336,55 @@ export default function Booking({
           Building2,
           retail ? "Shipment" : "Service details",
           <>
+            {field("branch", "Eagle branch", branches, {
+              disabled: fixedBranch,
+            })}
             {!retail && (
               <>
                 {field(
                   "user",
                   "Client",
-                  clients.filter((c) => c.enabled),
+                  clients
+                    .filter((c) => c.enabled)
+                    .map((c) => ({
+                      ...c,
+                      company: c.company + " · " + c.user,
+                    })),
                 )}
-                {field("department", "Department")}
+                {!!allSites.length &&
+                  field(
+                    "site",
+                    "Client location",
+                    locations.map((x) => ({
+                      user: x.site,
+                      company: x.location,
+                    })),
+                  )}
+                {!!allSites.length && !locations.length && (
+                  <small>
+                    Select a branch with a location for this client.
+                  </small>
+                )}
+                {!!departments.length &&
+                  field("department", "Department", departments)}
+                {mapped.map((x) => (
+                  <small key={x.franchise + x.external}>
+                    {x.franchise} · Courier client ID {x.external}
+                  </small>
+                ))}
               </>
             )}
             {field("carrier", "Courier", carriers)}
             {retail && awb}
             <div className="two">
               {field("service", "Service", ["Standard", "Fastrack"])}
-              {field("mode", "Travel by", ["Surface", "Air"])}
+              {field(
+                "mode",
+                "Travel by",
+                v.carrier === "Eagle Speed"
+                  ? ["Surface", "Air", "Train", "Bus"]
+                  : ["Surface", "Air"],
+              )}
             </div>
             {field("type", "Shipment type", ["DOX", "NON-DOX"])}
             {field("date", "Booking date", null, { type: "date", max: ist() })}
@@ -270,14 +427,21 @@ export default function Booking({
                     if (!x) return;
                     const info = await read(x);
                     if (info)
-                      set({
-                        ...v,
-                        name: x.name,
-                        destination: x.destination,
-                        address: info.address,
-                        pin: info.pin,
-                        mobile: info.mobile,
-                      });
+                      set((old) =>
+                        old.user !== v.user ||
+                        old.site !== v.site ||
+                        old.department !== v.department
+                          ? old
+                          : {
+                              ...old,
+                              amount: "",
+                              name: x.name,
+                              destination: x.destination,
+                              address: info.address,
+                              pin: info.pin,
+                              mobile: info.mobile,
+                            },
+                      );
                   }}
                 >
                   <option value="">Previous shipments</option>
@@ -321,7 +485,17 @@ export default function Booking({
         {group(
           IndianRupee,
           "Charges",
-          field("amount", "Charge excluding GST (₹)", null, decimal),
+          <>
+            {price && (
+              <button
+                type="button"
+                onClick={() => change("amount", (price.paise / 100).toFixed(2))}
+              >
+                Use rate #{price.card} · {money(price.paise)}
+              </button>
+            )}
+            {field("amount", "Charge excluding GST (₹)", null, decimal)}
+          </>,
         )}
         {retail &&
           group(
@@ -371,8 +545,11 @@ export default function Booking({
           <button type="button" onClick={back}>
             Back
           </button>
-          <button disabled={busy || loading} className="primary">
-            Book shipment
+          <button
+            disabled={busy || loading || reviewing || generating}
+            className="primary"
+          >
+            {reviewing ? "Review scan above" : "Book shipment"}
           </button>
         </div>
       </form>

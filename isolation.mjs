@@ -13,7 +13,9 @@ async function send(action, body, cookie = "", expected = 200) {
     action + " " + (body.op || "") + " returned " + res.status,
   );
   if (
-    (action === "login" || (action === "admin" && body.op === "unlock")) &&
+    (action === "login" ||
+      (action === "staff" && body.op === "login") ||
+      (action === "admin" && body.op === "unlock")) &&
     expected === 200
   ) {
     const c = res.headers.get("set-cookie");
@@ -133,6 +135,7 @@ assert(pickups.every((p) => p.address === "Address " + p.user));
 const counter = {
   ...shipment,
   id: "cash-" + tag,
+  branch: "Mumbai",
   kind: "Retail",
   paise: 12550,
   image,
@@ -190,6 +193,197 @@ await admin("billing", { ...counter, paise: 12000 });
 assert.equal(
   (await admin("dashboard")).orders.find((x) => x.id === cash.id).kind,
   "Retail",
+);
+const citySite = async (branch, location) => {
+  await admin("site", {
+    account: a,
+    branch,
+    location,
+    address: location + " pickup",
+  });
+  return (await admin("dashboard")).sites.find(
+    (s) => s.account === a && s.location === location,
+  ).site;
+};
+const delhi = await citySite("Delhi", "Okhla"),
+  mum = await citySite("Mumbai", "Andheri");
+for (const department of ["Sales", "HR"])
+  await admin("team", { site: delhi, department });
+const sales = { site: delhi, branch: "Delhi", department: "Sales" };
+const job = { ...shipment, ...sales, id: "dept" + tag };
+await send("admin", { secret, op: "book", ...job, branch: "Mumbai" }, "", 400);
+await send(
+  "admin",
+  { secret, op: "book", ...job, department: "Unknown" },
+  "",
+  400,
+);
+await send("admin", { secret, op: "book", ...job, user: b }, "", 400);
+await admin("book", job);
+await admin("book", { ...job, id: "hr" + tag, department: "HR" });
+await admin("book", {
+  ...shipment,
+  id: "mum" + tag,
+  site: mum,
+  branch: "Mumbai",
+});
+await admin("update", { ...job, status: "Delivered" });
+await admin("pod", { ...job, image });
+const grant = async (department) => {
+  const user = "loc" + department + tag;
+  await admin("create", { user, password, site: delhi, department });
+  return send("login", { user, password });
+};
+const loc = await grant(""),
+  salesCookie = await grant("Sales"),
+  hr = await grant("HR");
+assert.equal((await send("bookings", dates, loc)).rows.length, 2);
+const scoped = (
+  await send("bookings", { ...dates, site: mum, user: a }, salesCookie)
+).rows;
+assert.equal(scoped.length, 1);
+assert.equal(scoped[0].location, "Okhla");
+assert.equal(scoped[0].department, "Sales");
+assert.equal((await send("bookings", dates, ca)).rows.length, 4);
+await send("pod", job, hr, 404);
+await send("pod", shipment, salesCookie, 404);
+assert.equal((await send("pod", job, salesCookie)).image, image);
+await send("pickup", { key: crypto.randomUUID(), count: 1 }, salesCookie);
+assert(
+  (await admin("list")).pickups.some(
+    (x) => x.user === "locsales" + tag && x.address === "Okhla pickup",
+  ),
+);
+const mapping = {
+  ...sales,
+  carrier: "Shree Maruti",
+  external: "EXT" + tag,
+  franchise: "Test",
+};
+await admin("map", mapping);
+await send(
+  "admin",
+  { secret, op: "map", ...mapping, department: "HR" },
+  "",
+  409,
+);
+const current = await admin("dashboard");
+assert.deepEqual(await admin("dashboard", { version: current.version }), {
+  unchanged: true,
+});
+await admin("unmap", mapping);
+assert.notEqual(
+  (await admin("dashboard", { version: current.version })).version,
+  current.version,
+);
+const sequence = await Promise.all(
+  [1, 2, 3].map(() => admin("number", { branch: "Bangalore" })),
+);
+assert.equal(new Set(sequence.map((x) => x.id)).size, 3);
+assert(sequence.every((x) => /^\d{2}03\d{10}$/.test(x.id)));
+async function employee(role, branch = "Delhi") {
+  const user = role.toLowerCase().replace(" ", "") + branch.toLowerCase() + tag;
+  await admin("staffCreate", { user, password, role, branch });
+  const cookie = await send("staff", { op: "login", user, password });
+  return { user, cookie };
+}
+const clerk = await employee("Booking"),
+  driver = await employee("Driver"),
+  agent = await employee("Customer Care");
+const desk = (c) => send("staff", { op: "desk" }, c.cookie);
+assert(!(await desk(clerk)).sites.some((x) => x.site === mum));
+assert(!(await desk(agent)).orders.some((x) => x.id === "mum" + tag));
+assert(!JSON.stringify(await desk(agent)).includes("paise"));
+assert.equal((await desk(driver)).orders.length, 0);
+const payload = {
+  ...counter,
+  ...job,
+  kind: "Credit",
+  op: "book",
+  id: "clerk" + tag,
+};
+await send("staff", payload, agent.cookie, 403);
+await send(
+  "staff",
+  { ...payload, site: mum, branch: "Mumbai" },
+  clerk.cookie,
+  403,
+);
+await send("staff", payload, clerk.cookie);
+await send("staff", { op: "dashboard" }, clerk.cookie, 403);
+const event = {
+  op: "update",
+  carrier: payload.carrier,
+  id: payload.id,
+  status: "Delivered",
+};
+await send("staff", event, driver.cookie, 403);
+await admin("assign", {
+  user: driver.user,
+  carrier: event.carrier,
+  id: event.id,
+});
+assert.equal((await desk(driver)).orders[0].id, event.id);
+await send("staff", event, driver.cookie);
+await send("staff", { ...event, op: "pod", image }, driver.cookie);
+assert.equal((await send("pod", event, salesCookie)).image, image);
+await send("pod", event, hr, 404);
+await admin("staffDisable", { user: driver.user });
+await send("staff", { op: "desk" }, driver.cookie, 401);
+await admin("vendor", {
+  name: "CoLoader " + tag,
+  branch: "Delhi",
+  cycle: "Weekly",
+});
+await admin("card", {
+  account: a,
+  ...sales,
+  carrier: "DTDC",
+  mode: "Surface",
+  service: "Standard",
+  type: "DOX",
+  city: "",
+  start: "2025-01-01",
+  first: 500,
+  base: 5000,
+  step: 500,
+  extra: 2000,
+});
+const priced = await admin("dashboard");
+const vendor = priced.vendors.find((x) => x.name === "CoLoader " + tag);
+const card = priced.cards.find((x) => x.account === a);
+await admin("cost", {
+  carrier: "DTDC",
+  id: job.id,
+  kind: "Co-Loader",
+  ref: "Test",
+  vendor: vendor.n,
+  calc: {
+    grams: 10000,
+    length: 60,
+    width: 40,
+    height: 30,
+    divisor: 5000,
+    rate: 8500,
+  },
+});
+assert.equal(
+  (await admin("dashboard")).costs.find((x) => x.id === job.id).amount,
+  122400,
+);
+const rated = { ...payload, type: "DOX", id: "rate" + tag, card: card.n };
+await send("staff", rated, clerk.cookie, 409);
+await send("staff", { ...rated, paise: 9000 }, clerk.cookie);
+const privateCheck = JSON.stringify(await send("bookings", dates, salesCookie));
+assert.doesNotMatch(
+  privateCheck,
+  /paise|appliedRate|122400|grams|vendor|costs|price/,
+);
+await send(
+  "pickup",
+  { count: 1, key: crypto.randomUUID(), site: mum },
+  salesCookie,
+  403,
 );
 await admin("reset", { user: a, password: crypto.randomUUID() });
 await send("bookings", dates, ca, 401);

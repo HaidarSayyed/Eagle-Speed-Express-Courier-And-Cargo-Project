@@ -604,3 +604,58 @@
   top: 5px;
   z-index: 4;
 }
+.desk .localScan .picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 4px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--link);
+  font-weight: 600;
+  overflow: hidden;
+}
+.desk .picker input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  height: 100%;
+}
+.desk .picker:focus-within {
+  outline: 2px solid var(--link);
+}
+.desk .branchBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  font-size: 16px;
+}
+.desk .directory details {
+  padding: 10px 0;
+  border-top: 1px solid var(--edge);
+}
+.desk .directory summary {
+  color: var(--link);
+}
+.desk .directory .tile {
+  margin-top: 10px;
+}
+.desk .directory form {
+  padding: 10px 0;
+}
+.desk .directory small {
+  margin: 5px 0;
+}
+.desk .directory .primary {
+  min-height: 42px;
+}
+.desk .scopeFilters {
+  gap: 10px;
+}
+.desk .scopeFilters select {
+  font-size: 13px;
+}

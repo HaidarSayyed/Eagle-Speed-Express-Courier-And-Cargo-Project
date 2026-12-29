@@ -7,11 +7,17 @@ export const records = carriers.flatMap((carrier, c) =>
       status = statuses[i % 7];
     return {
       carrier,
-      id: i === 9 ? "00099" : ["ES", "SM", "D", "00"][c] + "000" + i,
+      id: i === 9 ? "00099" : ["ES", "SM", "D", "00", "SA"][c] + "000" + i,
       owner: i === 8 ? "beta" : "alpha",
-      name: ["Riya Shah", "Neel Kumar", "Aarav Mehta", "Meera Roy"][c],
+      name: [
+        "Riya Shah",
+        "Neel Kumar",
+        "Aarav Mehta",
+        "Meera Roy",
+        "Asha Singh",
+      ][c],
       date: time.slice(0, 10),
-      destination: ["Mumbai", "Pune", "Delhi", "Surat"][c],
+      destination: ["Mumbai", "Pune", "Delhi", "Surat", "Jaipur"][c],
       type: "NON-DOX",
       service: "Standard",
       status,

@@ -1,3 +1,7 @@
+import { initCosts, costs } from "./costs.js";
+import { quote } from "./tariffs.js";
+import { initStaff, staffAdmin, staffAction } from "./staff.js";
+import { initialize, directory, manage, scope, allocate } from "./directory.js";
 import { DurableObject } from "cloudflare:workers";
 import { handle, clean, upstream, carriers, statuses } from "./worker.js";
 
@@ -75,7 +79,9 @@ export default {
       return reply({}, 400);
     if (
       Number(req.headers.get("content-length")) >
-      (new URL(req.url).pathname === "/api/admin" ? 1500000 : 16384)
+      (["/api/admin", "/api/staff"].includes(new URL(req.url).pathname)
+        ? 1500000
+        : 16384)
     )
       return reply({}, 413);
     return env.STORE.getByName("eagle-production").fetch(req);
@@ -104,6 +110,10 @@ export class EagleStore extends DurableObject {
  CREATE TABLE IF NOT EXISTS tickets(number INTEGER PRIMARY KEY,message TEXT,state TEXT,created TEXT);
  CREATE TABLE IF NOT EXISTS pickups(user TEXT REFERENCES clients(user),key TEXT,count INTEGER,address TEXT,created INTEGER,PRIMARY KEY(user,key));
  `);
+    initialize(this.sql);
+    initStaff(this.sql);
+    initCosts(this.sql);
+    this.version = crypto.randomUUID();
     if (!this.rows("PRAGMA table_info(events)").some((c) => c.name === "hub"))
       this.sql.exec("ALTER TABLE events ADD COLUMN hub TEXT");
   }
@@ -121,6 +131,85 @@ export class EagleStore extends DurableObject {
   async fetch(req) {
     const action = new URL(req.url).pathname.slice(5);
     const ip = req.headers.get("CF-Connecting-IP") || "local";
+    if (action === "staff") {
+      try {
+        const b = await req.json();
+        const token = req.headers
+          .get("cookie")
+          ?.match(/(?:^|; *)eagle_staff=([a-f0-9-]{36})($|;)/)?.[1];
+        const hash = token ? hex(await digest(token)) : "";
+        const cookie = (value) => {
+          const res = reply({});
+          res.headers.set(
+            "Set-Cookie",
+            "eagle_staff=" +
+              value +
+              "; Path=/api/staff; HttpOnly; SameSite=Strict; Max-Age=" +
+              (value ? 28800 : 0) +
+              "; Secure",
+          );
+          return res;
+        };
+        if (b.op === "logout") {
+          this.sql.exec("DELETE FROM staff_sessions WHERE hash=?", hash);
+          return cookie("");
+        }
+        if (b.op === "login") {
+          this.limit("staff:" + ip, 60);
+          const user = b.user.trim().toLowerCase();
+          requireValid(
+            /^[a-z0-9_.-]{3,64}$/.test(user) &&
+              typeof b.password === "string" &&
+              b.password.length <= 256,
+          );
+          this.limit("employee:" + user, 10);
+          const [employee] = this.rows(
+            "SELECT salt,hash FROM staff WHERE user=? AND enabled=1",
+            user,
+          );
+          const candidate = await derive(
+            b.password,
+            employee?.salt || crypto.randomUUID(),
+          );
+          requireValid(
+            employee &&
+              crypto.subtle.timingSafeEqual(
+                bytes(candidate),
+                bytes(employee.hash),
+              ),
+            401,
+          );
+          const value = crypto.randomUUID(),
+            key = hex(await digest(value));
+          this.sql.exec(
+            "DELETE FROM staff_sessions WHERE expires<=unixepoch() OR hash=?",
+            hash,
+          );
+          requireValid(
+            this.sql.exec(
+              "INSERT INTO staff_sessions SELECT ?,user,unixepoch()+28800 FROM staff WHERE user=? AND enabled=1 AND hash=?",
+              key,
+              user,
+              employee.hash,
+            ).rowsWritten,
+            401,
+          );
+          this.sql.exec(
+            "DELETE FROM attempts WHERE bucket=?",
+            "employee:" + user,
+          );
+          return cookie(value);
+        }
+        const [actor] = this.rows(
+          "SELECT user,role,branch FROM staff JOIN staff_sessions USING(user) WHERE staff_sessions.hash=? AND enabled=1 AND expires>unixepoch()",
+          hash,
+        );
+        requireValid(actor, 401);
+        return reply(await staffAction(this, actor, b));
+      } catch (e) {
+        return reply({}, typeof e === "number" ? e : 400);
+      }
+    }
     if (action === "admin") {
       try {
         const key = this.env.ADMIN_KEY;
@@ -187,12 +276,19 @@ export class EagleStore extends DurableObject {
             401,
           );
         }
-        return reply(await this.admin(b));
+        const result = await this.admin(b);
+        if (!["list", "dashboard", "details", "number"].includes(b.op))
+          this.version = crypto.randomUUID();
+        return reply(result);
       } catch (e) {
         return reply({}, typeof e === "number" ? e : 400);
       }
     }
-    return handle(req, (a, b, token) => this.execute(a, b, token, ip));
+    return handle(req, async (a, b, token) => {
+      const result = await this.execute(a, b, token, ip);
+      if (["pickup", "recover"].includes(a)) this.version = crypto.randomUUID();
+      return result;
+    });
   }
   async execute(action, b, token, ip) {
     if (action === "network" || action === "pin")
@@ -238,7 +334,7 @@ export class EagleStore extends DurableObject {
       this.limit("login:" + ip, 30);
       this.limit("account:" + user, 10);
       const [r] = this.rows(
-        "SELECT salt,hash FROM clients WHERE user=? AND enabled=1",
+        "SELECT salt,hash FROM clients WHERE user=? AND enabled=1 AND user NOT IN (SELECT a.user FROM access_scope a JOIN sites s USING(site) JOIN clients p ON p.user=s.account WHERE p.enabled=0)",
         user,
       );
       const session = crypto.randomUUID() + crypto.randomUUID();
@@ -271,12 +367,26 @@ export class EagleStore extends DurableObject {
     );
     requireValid(client, 401);
     const { user, company, address } = client;
+    const [grant] = this.rows(
+      "SELECT s.account,a.site,a.department,c.enabled FROM access_scope a JOIN sites s USING(site) JOIN clients c ON c.user=s.account WHERE a.user=?",
+      user,
+    );
+    requireValid(!grant || grant.enabled, 401);
+    const owner = grant?.account || user;
+    const restriction = grant
+      ? " AND a.site=? AND (?='' OR a.department=?)"
+      : "";
+    const params = grant
+      ? [grant.site, grant.department, grant.department]
+      : [];
     if (action === "pod") {
       const [proof] = this.rows(
-        "SELECT image FROM proofs JOIN shipments USING(carrier,id) WHERE owner=? AND carrier=? AND id=? AND status='Delivered'",
-        user,
+        "SELECT image FROM proofs JOIN shipments USING(carrier,id) LEFT JOIN allocation a USING(carrier,id) WHERE owner=? AND carrier=? AND id=? AND status='Delivered'" +
+          restriction,
+        owner,
         b.carrier,
         b.id,
+        ...params,
       );
       requireValid(proof, 404);
       return proof;
@@ -285,51 +395,114 @@ export class EagleStore extends DurableObject {
       return {
         user,
         company,
+        locations: this.rows(
+          "SELECT site,branch,location FROM sites WHERE account=? AND (? IS NULL OR site=?) ORDER BY location",
+          owner,
+          grant?.site ?? null,
+          grant?.site ?? null,
+        ).map((row) => ({
+          ...row,
+          departments: grant?.department
+            ? [grant.department]
+            : this.rows(
+                "SELECT department FROM teams WHERE site=? ORDER BY department",
+                row.site,
+              ).map((t) => t.department),
+        })),
         rows: this.rows(
-          `SELECT s.*,
+          `SELECT s.*,a.site,a.branch,l.location,a.department,
         (SELECT max(time) FROM events e WHERE e.id=s.id AND e.carrier=s.carrier AND e.status='Delivered') deliveredAt,
         EXISTS(SELECT 1 FROM proofs p WHERE p.id=s.id AND p.carrier=s.carrier) hasPod
-        FROM shipments s WHERE owner=? AND date BETWEEN ? AND ?`,
-          user,
+        FROM shipments s LEFT JOIN allocation a USING(carrier,id) LEFT JOIN sites l ON l.site=a.site WHERE owner=? AND date BETWEEN ? AND ?` +
+            restriction,
+          owner,
           b.from,
           b.to,
-        ).map((x) => ({ ...x, dispatched: !!x.dispatched })),
+          ...params,
+        ).map((x) => ({ ...x, owner: user, dispatched: !!x.dispatched })),
       };
     if (action === "pickup") {
-      requireValid(address, 422);
-      this.sql.exec(
-        "INSERT OR IGNORE INTO pickups VALUES(?,?,?,?,unixepoch())",
-        user,
-        b.key,
-        b.count,
-        address,
+      const site = b.site ?? grant?.site ?? null;
+      const department = b.department || grant?.department || "";
+      requireValid(
+        !grant ||
+          (site === grant.site &&
+            (!grant.department || department === grant.department)),
+        403,
       );
-      const [row] = this.rows(
-        "SELECT count,key FROM pickups WHERE user=? AND key=?",
-        user,
-        b.key,
+      const location = site ? scope(this, site, department) : null;
+      requireValid(
+        location
+          ? location.account === owner
+          : !department &&
+              !this.rows("SELECT 1 FROM sites WHERE account=?", owner).length,
+        403,
       );
-      requireValid(row.count === b.count, 409);
-      return { ...row, accepted: true };
+      const pickup = location?.address || address;
+      requireValid(pickup, 422);
+      return this.ctx.storage.transactionSync(() => {
+        const added = this.sql.exec(
+          "INSERT OR IGNORE INTO pickups VALUES(?,?,?,?,unixepoch())",
+          user,
+          b.key,
+          b.count,
+          pickup,
+        ).rowsWritten;
+        if (added && site)
+          this.sql.exec(
+            "INSERT INTO pickup_sites VALUES(?,?,?,?)",
+            user,
+            b.key,
+            site,
+            department,
+          );
+        const [row] = this.rows(
+          "SELECT count,key,site,department FROM pickups LEFT JOIN pickup_sites USING(user,key) WHERE user=? AND key=?",
+          user,
+          b.key,
+        );
+        requireValid(
+          row.count === b.count &&
+            row.site === site &&
+            (row.department || "") === department,
+          409,
+        );
+        return { ...row, accepted: true };
+      });
     }
     throw 404;
   }
   async admin(b) {
     const { op, password, company, address = "", carrier, id, status } = b;
+    if (["staffCreate", "staffDisable", "staffReset", "assign"].includes(op))
+      return staffAdmin(this, b, derive);
+    const managed = manage(this, b) || costs(this, b);
+    if (managed) return managed;
+    if (op === "dashboard" && b.version === this.version)
+      return { unchanged: true };
     if (op === "dashboard")
       return {
         ...(await this.admin({ op: "list" })),
+        ...directory(this),
+        version: this.version,
         profile:
           this.rows("SELECT branch,city,pin,wallet FROM owner_settings")[0] ||
           {},
+        vendors: this.rows("SELECT * FROM vendors ORDER BY branch,name"),
+        costs: this.rows("SELECT * FROM costs"),
+        cards: this.rows("SELECT * FROM cards ORDER BY n DESC"),
+        staff: this.rows(
+          "SELECT user,role,branch,enabled FROM staff ORDER BY branch,user",
+        ),
+        activity: this.rows("SELECT * FROM staff_log ORDER BY n DESC LIMIT 60"),
         tickets: this.rows("SELECT * FROM tickets ORDER BY number DESC"),
         orders: this
-          .rows(`SELECT s.carrier,s.id,s.owner,s.date,s.name,s.destination,s.type,s.service,s.status,c.company,i.kind,i.paise,i.created,
+          .rows(`SELECT s.carrier,s.id,s.owner,s.date,s.name,s.destination,s.type,s.service,s.status,c.company,d.driver,a.branch,a.site,a.department,l.location,i.kind,i.paise,i.created,
        json_extract(i.details,'$.mode') AS mode,json_extract(i.details,'$.grams') AS grams,
        json_extract(i.details,'$.manifest') AS manifest,json_extract(i.details,'$.source') AS source,
        json_extract(i.details,'$.origin') AS origin,json_extract(i.details,'$.sender') AS sender,
        json_extract(i.details,'$.rule') AS rule,json_extract(i.details,'$.deadline') AS deadline
-       FROM shipments s JOIN clients c ON c.user=s.owner LEFT JOIN order_info i USING(carrier,id)
+       FROM shipments s JOIN clients c ON c.user=s.owner LEFT JOIN order_info i USING(carrier,id) LEFT JOIN allocation a USING(carrier,id) LEFT JOIN sites l ON l.site=a.site LEFT JOIN assignments d USING(carrier,id)
        ORDER BY s.date DESC, s.rowid DESC`),
       };
     if (op === "profile") {
@@ -423,10 +596,10 @@ export class EagleStore extends DurableObject {
     if (op === "list")
       return {
         clients: this.rows(
-          "SELECT user,company,enabled,recovery FROM clients WHERE user!='@retail' ORDER BY user",
+          "SELECT user,company,enabled,recovery FROM clients WHERE user!='@retail' AND user NOT IN (SELECT user FROM access_scope) ORDER BY user",
         ),
         pickups: this.rows(
-          "SELECT user,count,address,created FROM pickups ORDER BY created DESC LIMIT 100",
+          "SELECT p.user,p.count,p.address,p.created,l.branch,l.location,a.department FROM pickups p LEFT JOIN pickup_sites a USING(user,key) LEFT JOIN sites l ON l.site=a.site ORDER BY created DESC LIMIT 100",
         ),
       };
     const retail = op === "book" && b.kind === "Retail";
@@ -446,20 +619,32 @@ export class EagleStore extends DurableObject {
       const salt = crypto.randomUUID(),
         hash = await derive(password, salt);
       if (op === "create") {
+        const loc = b.site != null ? scope(this, b.site, b.department) : null;
+        const title = loc?.company || company,
+          pickup = loc?.address || address;
         requireValid(
-          clean(company).trim() &&
-            typeof address === "string" &&
-            address.length <= 500,
+          clean(title).trim() &&
+            typeof pickup === "string" &&
+            pickup.length <= 500,
         );
         requireValid(!exists(), 409);
-        this.sql.exec(
-          "INSERT INTO clients(user,company,address,salt,hash) VALUES(?,?,?,?,?)",
-          user,
-          company,
-          address.trim(),
-          salt,
-          hash,
-        );
+        this.ctx.storage.transactionSync(() => {
+          this.sql.exec(
+            "INSERT INTO clients(user,company,address,salt,hash) VALUES(?,?,?,?,?)",
+            user,
+            title,
+            pickup.trim(),
+            salt,
+            hash,
+          );
+          if (loc)
+            this.sql.exec(
+              "INSERT INTO access_scope VALUES(?,?,?)",
+              user,
+              loc.site,
+              b.department || "",
+            );
+        });
       } else {
         requireValid(exists(), 404);
         this.sql.exec(
@@ -473,6 +658,10 @@ export class EagleStore extends DurableObject {
     } else if (op === "disable") {
       requireValid(exists(), 404);
       this.sql.exec("UPDATE clients SET enabled=0 WHERE user=?", user);
+      this.sql.exec(
+        "DELETE FROM sessions WHERE user IN (SELECT user FROM access_scope JOIN sites USING(site) WHERE account=?)",
+        user,
+      );
       this.sql.exec("DELETE FROM sessions WHERE user=?", user);
     } else if (op === "pod") {
       requireValid(
@@ -548,8 +737,31 @@ export class EagleStore extends DurableObject {
             service,
             next,
           );
+          requireValid(
+            !this.rows("SELECT 1 FROM access_scope WHERE user=?", user).length,
+          );
+          if (b.branch) allocate(this, b, user);
+          else
+            requireValid(
+              !b.kind &&
+                !b.site &&
+                !b.department &&
+                !this.rows("SELECT 1 FROM sites WHERE account=?", user).length,
+            );
           if (b.kind) {
             const d = b.details;
+            delete d.appliedRate;
+            if (b.card != null) {
+              const price = quote(
+                this.rows("SELECT * FROM cards WHERE account=?", user),
+                { ...b, mode: d.mode, grams: d.grams },
+              );
+              requireValid(
+                price && price.card === b.card && price.paise === b.paise,
+                409,
+              );
+              d.appliedRate = price.card;
+            }
             requireValid(
               ["Credit", "Retail", "Online"].includes(b.kind) &&
                 Number.isSafeInteger(b.paise) &&
@@ -575,10 +787,13 @@ export class EagleStore extends DurableObject {
                     d.senderAddress?.trim() &&
                     /^\d{10}$/.test(d.senderMobile) &&
                     /^[1-9]\d{5}$/.test(d.senderPin)
-                : d.department?.trim(),
+                : true,
             );
             requireValid(
-              ["Air", "Surface"].includes(d.mode) &&
+              (carrier === "Eagle Speed"
+                ? ["Air", "Surface", "Train", "Bus"]
+                : ["Air", "Surface"]
+              ).includes(d.mode) &&
                 (!d.rule ||
                   (["DRS Pending Lock", "Undelivered Pendency Lock"].includes(
                     d.rule,

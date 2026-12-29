@@ -1,3 +1,8 @@
+import { Vendors, ShipmentCosts, Pricing, Report } from "./Finance";
+import { Team, Assignment } from "./Staff";
+import { branches, scopeLabel, branchLabel } from "../branches";
+import { carriers } from "../worker";
+import { Company, Offices, Allocation, Select } from "./Directory";
 import useNavigation from "./useNavigation";
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -63,6 +68,11 @@ const navItems = [
   [UserRound, "My Profile"],
 ];
 const menu = [
+  [Building2, "Branches"],
+  [Users, "Staff"],
+  [Tags, "Rate cards"],
+  [Truck, "Co-Loaders"],
+  [ChartNoAxesCombined, "Cost report"],
   [MapPin, "Pincode Search"],
   [Users, "My Clients"],
   [Package, "Pickup requests"],
@@ -267,7 +277,112 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
     ),
     [limit, setLimit] = useState(30),
     [tick, tickDate] = useState(ist());
-  const { orders, profile, clients, pickups, tickets } = data;
+  const { profile, clients, pickups, tickets, sites, teams } = data;
+  const [branch, setBranch] = useState(""),
+    [account, setAccount] = useState(""),
+    [site, setSite] = useState(""),
+    [department, setDepartment] = useState(""),
+    [courier, setCourier] = useState("");
+  const locations = sites.filter(
+    (x) => x.account === account && (!branch || x.branch === branch),
+  );
+  const departments = teams
+    .filter((x) => x.site === +site)
+    .map((x) => x.department);
+  const orders = data.orders.filter(
+    (x) =>
+      (!branch || branchLabel(x) === branch) &&
+      (!account || account === x.owner) &&
+      (!site || +site === x.site) &&
+      (!department || x.department === department) &&
+      (!courier || x.carrier === courier),
+  );
+  function pickBranch(value) {
+    setBranch(value);
+    setAccount("");
+    setSite("");
+    setDepartment("");
+    setClient("");
+    setLimit(30);
+  }
+  const scopes = (
+    <details className="tile scopeFilters">
+      <summary>
+        {[
+          branch || "All branches",
+          clients.find((x) => x.user === account)?.company,
+          locations.find((x) => x.site === +site)?.location,
+          department,
+          courier,
+        ]
+          .filter(Boolean)
+          .join(" · ")}{" "}
+        · Filters
+      </summary>
+      <div className="stack">
+        <Select
+          label="Eagle branch"
+          empty="All branches"
+          value={branch}
+          onChange={pickBranch}
+          items={[...branches, "Unassigned"]}
+        />
+        <Select
+          label="Courier"
+          empty="All couriers"
+          value={courier}
+          onChange={setCourier}
+          items={carriers}
+        />
+        <Select
+          label="Company"
+          empty="All companies"
+          value={account}
+          onChange={(value) => {
+            setAccount(value);
+            setClient("");
+            setSite("");
+            setDepartment("");
+          }}
+          items={clients.map((c) => ({
+            site: c.user,
+            location: c.company + " · " + c.user,
+          }))}
+        />
+        {account && (
+          <Select
+            label="Location"
+            empty="All locations"
+            value={site}
+            onChange={(x) => {
+              setSite(x);
+              setDepartment("");
+            }}
+            items={locations}
+          />
+        )}
+        {!!departments.length && (
+          <Select
+            label="Department"
+            empty="All departments"
+            value={department}
+            onChange={setDepartment}
+            items={departments}
+          />
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            pickBranch("");
+            setCourier("");
+          }}
+        >
+          Clear filters
+        </button>
+      </div>
+    </details>
+  );
+
   const today = tick,
     home = page === "Home",
     order = page === "Orders",
@@ -360,15 +475,16 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
       {
         400: "Check the required fields and try again.",
         404: "Record not found.",
-        409: "This AWB already exists for this courier.",
+        409: "Duplicate entry or outdated rate. Check the details and refresh.",
         413: "Choose a smaller photo.",
       }[e] || "Could not complete the request. Refresh and try again.",
     );
   }
-  async function refresh() {
+  async function refresh(version) {
     const n = ++key.current;
     try {
-      const r = await call({ op: "dashboard" });
+      const r = await call({ op: "dashboard", version });
+      if (r.unchanged) return true;
       if (n === key.current) setData(r);
       return true;
     } catch (e) {
@@ -379,10 +495,10 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
   useEffect(() => {
     const t = setInterval(() => {
       tickDate(ist());
-      if (!document.hidden && home) refresh();
+      if (!document.hidden && home) refresh(data.version);
     }, 60000);
     return () => clearInterval(t);
-  }, [home]);
+  }, [home, data.version]);
   async function save(b, dest) {
     if (busy) return;
     setBusy(true);
@@ -391,12 +507,20 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
       await call(b);
       const ok = await refresh();
       if (dest) {
+        if (b.op === "book") {
+          pickBranch(b.branch);
+          setCourier("");
+          setRange("Custom");
+          setCustom([b.date, b.date]);
+          if (b.date === today) setRange("Today");
+        }
         navigation.reset();
         go(dest, false);
       } else setSheet("");
       setMessage(
         ok ? "Saved successfully." : "Saved. Refresh to see updated records.",
       );
+      return true;
     } catch (e) {
       fail(e);
     } finally {
@@ -514,7 +638,7 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
       </div>
       <button className="row line" onClick={() => go("My Profile")}>
         <Wallet />
-        Wallet balance<strong>{money(profile.wallet)}</strong>
+        Company wallet<strong>{money(profile.wallet)}</strong>
       </button>
     </section>
   );
@@ -534,7 +658,7 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
           </div>
           <div className="row between">
             <div>
-              {x.origin || profile.city || "Mumbai"}
+              {x.origin || x.branch || "—"}
               <small>{x.sender || x.company}</small>
             </div>
             <ArrowRight />
@@ -551,7 +675,15 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
             {money(x.paise)}
           </div>
           <small>
-            {[category(x), x.type, x.mode, x.service, x.carrier]
+            {[
+              branchLabel(x),
+              scopeLabel(x),
+              category(x),
+              x.type,
+              x.mode,
+              x.service,
+              x.carrier,
+            ]
               .filter(Boolean)
               .join(" · ")}
           </small>
@@ -627,10 +759,15 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
             <div>
               {home ? (
                 <>
-                  {profile.branch || "MUMBAI-KANDIVALI (E)-THAKUR COMPLEX"}
-                  <small>
-                    {profile.city || "MUMBAI"} · {profile.pin || "400101"}
-                  </small>
+                  <button
+                    type="button"
+                    className="branchBtn"
+                    onClick={() => open("Select branch")}
+                  >
+                    {branch || "All branches"}
+                    <ChevronDown size={18} />
+                  </button>
+                  <small>Eagle Speed Express</small>
                 </>
               ) : (
                 tools[page] || page
@@ -646,6 +783,42 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
           <div className="notice" role="status">
             {message}
           </div>
+        )}
+        {(home ||
+          order ||
+          revenue ||
+          page === "Cost report" ||
+          [
+            "All orders",
+            "Account orders",
+            "Zero-charge Shipments",
+            "My AWB series",
+          ].includes(page)) &&
+          scopes}
+        {page === "Rate cards" && (
+          <Pricing data={data} save={save} busy={busy} />
+        )}
+        {page === "Co-Loaders" && (
+          <Vendors data={data} save={save} busy={busy} />
+        )}
+        {page === "Cost report" && (
+          <>
+            {dateButton}
+            <Report data={data} rows={rows} from={from} to={to} />
+          </>
+        )}
+        {page === "Staff" && <Team data={data} save={save} busy={busy} />}
+        {page === "Branches" && (
+          <>
+            {dateButton}
+            <Offices
+              data={data}
+              rows={within(data.orders, from, to)}
+              save={save}
+              busy={busy}
+              range={range}
+            />
+          </>
         )}
         {tracking?.choices && (
           <section className="tile">
@@ -780,7 +953,7 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
                     <ChevronDown />
                   </button>
                 </div>
-                {tab === "Credit" && (
+                {tab === "Credit" && !account && (
                   <button
                     className="row filter"
                     onClick={() => open("Select client")}
@@ -860,8 +1033,15 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
           <Booking
             kind={page.split(" ")[0]}
             clients={clients}
+            directory={data}
+            branch={branches.includes(branch) ? branch : ""}
+            account={account}
+            selectedSite={site}
+            selectedTeam={department}
+            courier={courier}
+            call={call}
             profile={profile}
-            orders={orders}
+            orders={data.orders}
             save={(b) => save(b, "Home")}
             read={read}
             Scanner={Scanner}
@@ -886,28 +1066,28 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
               onChange={(e) => setQuery(e.target.value)}
             />
             {clients
-              .filter((c) => matches(query, c.company, c.user))
+              .filter((c) =>
+                matches(
+                  query,
+                  c.company,
+                  c.user,
+                  ...sites
+                    .filter((x) => x.account === c.user)
+                    .map((x) => x.location),
+                ),
+              )
               .map((c) => (
-                <section className="tile" key={c.user}>
-                  <b>{c.company}</b>
-                  <p>
-                    {c.user} · {c.enabled ? "Active" : "Disabled"}
-                    {c.recovery ? " · Recovery requested" : ""}
-                  </p>
-                  <div className="row between">
-                    {["reset", "disable"].map((t) => (
-                      <button
-                        key={t}
-                        onClick={() => {
-                          setTarget({ owner: c.user });
-                          go(t);
-                        }}
-                      >
-                        {tools[t]}
-                      </button>
-                    ))}
-                  </div>
-                </section>
+                <Company
+                  key={c.user}
+                  c={c}
+                  data={data}
+                  save={save}
+                  busy={busy}
+                  manage={(t, owner) => {
+                    setTarget({ owner });
+                    go(t);
+                  }}
+                />
               ))}
           </>
         )}
@@ -918,6 +1098,9 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
                 <b>
                   {x.user} · {x.count} parcels
                 </b>
+                <small>
+                  {[x.branch, scopeLabel(x)].filter(Boolean).join(" · ")}
+                </small>
                 <p>{x.address}</p>
                 {stamp(x.created * 1000)}
               </div>
@@ -946,6 +1129,16 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
                 {target.status} · {target.date}
               </p>
               {target.name} · {target.destination}
+              {target.branch && (
+                <ShipmentCosts
+                  target={target}
+                  data={data}
+                  save={save}
+                  busy={busy}
+                />
+              )}
+              <Assignment target={target} data={data} save={save} busy={busy} />
+              <Allocation target={target} data={data} busy={busy} save={save} />
               <button
                 className="primary"
                 onClick={() => track(target.id, target.carrier)}
@@ -1368,6 +1561,17 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
                         setSheet("");
                       },
                       s === filter,
+                    ),
+                  )}
+                {sheet === "Select branch" &&
+                  ["", ...branches, "Unassigned"].map((t) =>
+                    choice(
+                      t || "All branches",
+                      () => {
+                        pickBranch(t);
+                        setSheet("");
+                      },
+                      branch === t,
                     ),
                   )}
                 {sheet === "Select client" && (
