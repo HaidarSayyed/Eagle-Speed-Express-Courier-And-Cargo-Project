@@ -384,15 +384,20 @@ mark {
 aside {
   background: white;
   width: min(78%, 350px);
-  min-height: 100%;
+  height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   border-radius: 0 20px 20px 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 aside header {
   padding: 25px 20px;
   margin-bottom: 8px;
+  flex: none;
 }
 aside i {
   border-radius: 50%;
@@ -403,6 +408,7 @@ aside button {
   margin: 0 8px;
   font-size: 16px;
   font-weight: 400;
+  flex: none;
 }
 aside button:first-of-type {
   background: var(--ice);
