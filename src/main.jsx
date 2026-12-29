@@ -1,3 +1,5 @@
+import Journey, { shortDate } from "./Journey.jsx";
+import { BadgeCheck } from "lucide-react";
 import Owner from "./Owner.jsx";
 import React, { useState as state, useEffect as effect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -250,11 +252,11 @@ function App() {
     S("");
     run("bookings", { from: day(r.from), to: day(r.to) }, A);
   }
-  function track(value, carrier) {
+  function track(value, carrier, openProof = false) {
     if (page !== "Tracking") O(page);
     go("Tracking");
     I(value);
-    run("track", { id: value, carrier });
+    run("track", { id: value, carrier }, (r) => D({ ...r, openProof }));
   }
   effect(() => {
     if (page !== "Network") return;
@@ -337,6 +339,23 @@ function App() {
       lock.current = false;
     }
   }
+  if (page === "Tracking" && data?.events) {
+    const booking = account?.rows.find(
+      (x) => x.id === data.id && x.carrier === data.carrier,
+    );
+    return (
+      <Journey
+        shipment={data}
+        booking={booking}
+        company={account?.company}
+        api={api}
+        back={back}
+        openProof={
+          data.openProof && booking?.hasPod && data.status === "Delivered"
+        }
+      />
+    );
+  }
   const notice = <div role="status">{busy ? "Please wait…" : message}</div>;
   const fmt = (d) =>
     d?.toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -370,7 +389,9 @@ function App() {
                 <>
                   <div>
                     <h1>Bookings</h1>
-                    <small>{rows.length} bookings</small>
+                    <small>
+                      {rows.length} booking{rows.length !== 1 ? "s" : ""}
+                    </small>
                   </div>
                   <button
                     className="row date"
@@ -470,26 +491,7 @@ function App() {
                     </button>
                   ))}
                 </div>
-              ) : (
-                <section className="card stack">
-                  <b>
-                    {data.dispatched ? "Dispatched Through" : "Courier"} ·{" "}
-                    {data.carrier}
-                  </b>
-                  {data.id}
-                  <h2>{data.status}</h2>
-                  {data.saved && "Saved update · Live tracking unavailable"}
-                  {data.events.map((e, i) => (
-                    <div key={i}>
-                      {e.status}
-                      <p>
-                        {i === 0 && "Last updated "}
-                        {new Date(e.time).toLocaleString()}
-                      </p>
-                    </div>
-                  ))}
-                </section>
-              ))}
+              ) : null)}
           </>
         )}
         {page === "Check PIN code" && (
@@ -635,26 +637,46 @@ function App() {
               <section key={date}>
                 <div className="row between">
                   <b>{date === day(today) ? "Today" : date}</b>
-                  <small>{list.length} bookings</small>
+                  <small>
+                    {list.length} booking{list.length !== 1 ? "s" : ""}
+                  </small>
                 </div>
                 <div className="list card">
                   {list.map((x) => (
-                    <button
-                      key={x.carrier + x.id}
-                      onClick={() => track(x.id, x.carrier)}
-                    >
-                      <div className="row between">
-                        <strong>{x.name}</strong>
-                        <em>● {x.status}</em>
-                      </div>
-                      <b>{x.id}</b>
-                      <p className="row">
-                        <MapPin />
-                        {x.destination}
-                      </p>
-                      <mark>{x.type}</mark>
-                      <mark>{x.service}</mark>
-                    </button>
+                    <div className="bookingRow" key={x.carrier + x.id}>
+                      <button
+                        className={x.status === "Delivered" ? "delivered" : ""}
+                        onClick={() => track(x.id, x.carrier)}
+                      >
+                        <div className="row between">
+                          <strong>{x.name}</strong>
+                          <em>● {x.status}</em>
+                        </div>
+                        <b>{x.id}</b>
+                        <p className="row">
+                          <MapPin />
+                          {x.destination}
+                        </p>
+                        <mark>{x.type}</mark>
+                        <mark>{x.service}</mark>
+                        {x.deliveredAt && (
+                          <div>
+                            <mark className="stamp">
+                              Delivered {shortDate(x.deliveredAt)}
+                            </mark>
+                          </div>
+                        )}
+                      </button>
+                      {x.hasPod && (
+                        <button
+                          className="proofLink"
+                          onClick={() => track(x.id, x.carrier, true)}
+                        >
+                          <BadgeCheck />
+                          POD
+                        </button>
+                      )}
+                    </div>
                   ))}
                 </div>
               </section>

@@ -46,7 +46,10 @@ export default {
       req.headers.get("content-type") !== "application/json"
     )
       return reply({}, 400);
-    if (Number(req.headers.get("content-length")) > 16384)
+    if (
+      Number(req.headers.get("content-length")) >
+      (new URL(req.url).pathname === "/api/admin" ? 1500000 : 16384)
+    )
       return reply({}, 413);
     return env.STORE.getByName("eagle-production").fetch(req);
   },
@@ -66,8 +69,11 @@ export class EagleStore extends DurableObject {
  CREATE INDEX IF NOT EXISTS public_awb ON shipments(id);
  CREATE TABLE IF NOT EXISTS events(carrier TEXT,id TEXT,status TEXT,time TEXT,FOREIGN KEY(carrier,id) REFERENCES shipments(carrier,id));
  CREATE INDEX IF NOT EXISTS event_log ON events(carrier,id);
+ CREATE TABLE IF NOT EXISTS proofs(carrier TEXT,id TEXT,image TEXT NOT NULL,PRIMARY KEY(carrier,id),FOREIGN KEY(carrier,id) REFERENCES shipments(carrier,id));
  CREATE TABLE IF NOT EXISTS pickups(user TEXT REFERENCES clients(user),key TEXT,count INTEGER,address TEXT,created INTEGER,PRIMARY KEY(user,key));
  `);
+    if (!this.rows("PRAGMA table_info(events)").some((c) => c.name === "hub"))
+      this.sql.exec("ALTER TABLE events ADD COLUMN hub TEXT");
   }
   rows(query, ...args) {
     return this.sql.exec(query, ...args).toArray();
@@ -88,8 +94,7 @@ export class EagleStore extends DurableObject {
         const key = this.env.ADMIN_KEY;
         if (typeof key !== "string" || !key.trim())
           return reply({ code: "owner_missing" }, 503);
-        if (key.trim().length < 32)
-          return reply({ code: "owner_short" }, 503);
+        if (key.trim().length < 32) return reply({ code: "owner_short" }, 503);
         const b = await req.json();
         if (
           typeof b.secret !== "string" ||
@@ -116,13 +121,19 @@ export class EagleStore extends DurableObject {
         "SELECT carrier,id,status,dispatched FROM shipments WHERE id=?",
         b.id,
       );
-      if (!rows.length && this.env.OPS_URL)
-        return upstream(this.env, action, b);
+      if (!rows.length && this.env.OPS_URL) {
+        // Only explicitly public hub labels may appear on the public timeline.
+        const matches = await upstream(this.env, action, b);
+        return matches.map((row) => ({
+          ...row,
+          events: row.events.map(({ time, status }) => ({ time, status })),
+        }));
+      }
       return rows.map((r) => ({
         ...r,
         dispatched: !!r.dispatched,
         events: this.rows(
-          "SELECT status,time FROM events WHERE carrier=? AND id=?",
+          "SELECT status,time,hub FROM events WHERE carrier=? AND id=? ORDER BY time DESC,rowid DESC",
           r.carrier,
           r.id,
         ),
@@ -179,12 +190,25 @@ export class EagleStore extends DurableObject {
     );
     requireValid(client, 401);
     const { user, company, address } = client;
+    if (action === "pod") {
+      const [proof] = this.rows(
+        "SELECT image FROM proofs JOIN shipments USING(carrier,id) WHERE owner=? AND carrier=? AND id=? AND status='Delivered'",
+        user,
+        b.carrier,
+        b.id,
+      );
+      requireValid(proof, 404);
+      return proof;
+    }
     if (action === "bookings")
       return {
         user,
         company,
         rows: this.rows(
-          "SELECT * FROM shipments WHERE owner=? AND date BETWEEN ? AND ?",
+          `SELECT s.*,
+        (SELECT max(time) FROM events e WHERE e.id=s.id AND e.carrier=s.carrier AND e.status='Delivered') deliveredAt,
+        EXISTS(SELECT 1 FROM proofs p WHERE p.id=s.id AND p.carrier=s.carrier) hasPod
+        FROM shipments s WHERE owner=? AND date BETWEEN ? AND ?`,
           user,
           b.from,
           b.to,
@@ -261,6 +285,27 @@ export class EagleStore extends DurableObject {
       requireValid(exists(), 404);
       this.sql.exec("UPDATE clients SET enabled=0 WHERE user=?", user);
       this.sql.exec("DELETE FROM sessions WHERE user=?", user);
+    } else if (op === "pod") {
+      requireValid(
+        typeof b.image === "string" &&
+          b.image.length <= 1400000 &&
+          /^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(b.image),
+      );
+      requireValid(
+        this.rows(
+          "SELECT 1 FROM shipments WHERE owner=? AND carrier=? AND id=? AND status='Delivered'",
+          user,
+          carrier,
+          id,
+        ).length,
+        404,
+      );
+      this.sql.exec(
+        "INSERT INTO proofs VALUES(?,?,?) ON CONFLICT(carrier,id) DO UPDATE SET image=excluded.image",
+        carrier,
+        id,
+        b.image,
+      );
     } else if (op === "book" || op === "update") {
       requireValid(
         exists() &&
@@ -319,11 +364,12 @@ export class EagleStore extends DurableObject {
           );
         }
         this.sql.exec(
-          "INSERT INTO events VALUES(?,?,?,?)",
+          "INSERT INTO events(carrier,id,status,time,hub) VALUES(?,?,?,?,?)",
           carrier,
           id,
           next,
           time,
+          b.hub ? clean(b.hub).trim() : null,
         );
       });
     } else throw 400;

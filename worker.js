@@ -83,6 +83,19 @@ export async function handle(request, call, dev = false) {
       case "logout":
         if (token) await run({}, true);
         return reply({}, 200, "");
+      case "pod": {
+        check(token, 401);
+        check(
+          typeof id === "string" && awb.test(id) && carriers.includes(carrier),
+          400,
+        );
+        const { image } = await run({ carrier, id }, true);
+        check(
+          typeof image === "string" &&
+            image.startsWith("data:image/jpeg;base64,"),
+        );
+        return reply({ image });
+      }
       case "bookings": {
         check(token, 401);
         check(
@@ -98,6 +111,11 @@ export async function handle(request, call, dev = false) {
             .map((x) => ({
               ...item(x),
               date: clean(x.date),
+              deliveredAt:
+                x.status === "Delivered" && x.deliveredAt
+                  ? new Date(x.deliveredAt).toISOString()
+                  : null,
+              hasPod: x.status === "Delivered" && !!x.hasPod,
               name: clean(x.name),
               destination: clean(x.destination),
               type: clean(x.type),
@@ -172,7 +190,11 @@ export async function handle(request, call, dev = false) {
                 statuses.includes(e.status) &&
                   Number.isFinite(Date.parse(e.time)),
               );
-              return { status: e.status, time: new Date(e.time).toISOString() };
+              return {
+                status: e.status,
+                hub: e.hub ? clean(e.hub) : null,
+                time: new Date(e.time).toISOString(),
+              };
             })
             .sort((a, b) => b.time.localeCompare(a.time));
         check(events.length && events[0].status === r.status);

@@ -7,6 +7,7 @@ const operations = {
   disable: "Disable client",
   book: "Record booking",
   update: "Record tracking event",
+  pod: "Upload proof of delivery",
 };
 export default function Owner({ api, Brand }) {
   const [secret, set] = useState(""),
@@ -14,7 +15,7 @@ export default function Owner({ api, Brand }) {
     [result, show] = useState(null),
     [busy, wait] = useState(false),
     [message, note] = useState("");
-  const shipment = ["book", "update"].includes(op);
+  const shipment = ["book", "update", "pod"].includes(op);
   async function send(e) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -23,6 +24,23 @@ export default function Owner({ api, Brand }) {
     note("");
     show(null);
     try {
+      if (op === "pod") {
+        const file = values.image;
+        if (!file.type.match(/^image\/(png|jpeg)$/) || file.size > 12000000)
+          throw 413;
+        const bitmap = await createImageBitmap(file);
+        const canvas = document.createElement("canvas");
+        const ratio = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+        canvas.width = Math.round(bitmap.width * ratio);
+        canvas.height = Math.round(bitmap.height * ratio);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+        values.image = canvas.toDataURL("image/jpeg", 0.82);
+        if (values.image.length > 1400000) throw 413;
+      }
       const r = await api("admin", {
         ...values,
         op,
@@ -49,6 +67,7 @@ export default function Owner({ api, Brand }) {
         {
           401: "Owner key rejected.",
           409: "This record already exists.",
+          413: "Choose a smaller JPEG or PNG image.",
           404: "Check the user ID and shipment.",
           400: "Check your entries.",
           owner_missing:
@@ -164,6 +183,29 @@ export default function Owner({ api, Brand }) {
                   {field("service", "Service")}
                 </>
               )}
+              {op === "pod" && (
+                <>
+                  <p>
+                    Use a cropped JPEG or PNG for this delivered parcel only.
+                    Uploading replaces any existing proof.
+                  </p>
+                  {field("image", "Signed receipt", {
+                    type: "file",
+                    accept: "image/jpeg,image/png",
+                  })}
+                  <label className="row">
+                    <input style={{ width: "auto" }} type="checkbox" required />
+                    I removed other shipments, contact details and weight from
+                    this image.
+                  </label>
+                </>
+              )}
+              {shipment &&
+                op !== "pod" &&
+                field("hub", "Public city or hub (optional)", {
+                  required: false,
+                  maxLength: 80,
+                })}
               {op === "update" && (
                 <label>
                   Status

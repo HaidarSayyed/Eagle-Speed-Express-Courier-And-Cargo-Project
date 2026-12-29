@@ -23,3 +23,9 @@ Record bookings and subsequent events against the exact client ID, courier and d
 ## Local database test
 
 Run npm run build, then npx wrangler dev --local --port 8799 --var ADMIN_KEY:local-testing-only-do-not-use-in-production with disposable local storage. In a second terminal run node isolation.mjs. This creates synthetic clients and bookings only in the local Worker. npm run dev uses the separate in-memory fixture instead.
+
+## Proof of delivery
+
+After recording Delivered, select Upload proof of delivery in /owner. Match the client ID, carrier and document number. Crop and redact the receipt before uploading. Include only the authorized shipment, with no other labels, phone numbers, addresses or weights. Redaction is manual. Use JPEG or PNG up to 12 MB. The browser converts the image to JPEG and limits the stored file to about 1 MB. Repeating the upload replaces the earlier image.
+
+The signed-in client can open POD from the delivered booking or journey. Proof images are fetched on demand with session and shipment ownership checks. Public tracking displays no image. Only enter public city or hub names in the optional tracking location field. Timeline timestamps show the time the event was recorded in India Standard Time.

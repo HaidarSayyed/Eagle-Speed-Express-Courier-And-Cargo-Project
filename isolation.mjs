@@ -62,6 +62,22 @@ assert.equal(
   0,
 );
 await send("admin", { op: "disable", user: a }, cb, 401);
+const image = "data:image/jpeg;base64,/9j/2Q==";
+const proof = { ...shipment, image };
+await send("admin", { op: "pod", secret, ...proof }, "", 404);
+await admin("update", { ...shipment, status: "Delivered", hub: "Delhi" });
+await send("admin", { op: "pod", secret, ...proof, user: b }, "", 404);
+await admin("pod", proof);
+await send("pod", shipment, "", 401);
+await send("pod", shipment, cb, 404);
+await send("pod", { ...shipment, carrier: "Delhivery" }, ca, 404);
+assert.deepEqual(await send("pod", shipment, ca), { image });
+const delivered = await send("track", shipment);
+assert.equal(delivered.events[0].hub, "Delhi");
+assert(!JSON.stringify(delivered).includes(image));
+const [row] = (await send("bookings", dates, ca)).rows;
+assert(row.hasPod && row.deliveredAt === delivered.events[0].time);
+assert(!row.image);
 const key = crypto.randomUUID();
 await Promise.all(
   [ca, ca, cb].map((cookie) =>
