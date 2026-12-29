@@ -9,17 +9,43 @@ concurrency: eagle-production
 jobs:
   publish:
     runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: npx wrangler deploy
+      - id: deploy
+        shell: bash
+        run: |
+          set -o pipefail
+          npx wrangler deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log" || {
+            grep -Eo 'code: [0-9]+' "$RUNNER_TEMP/deploy.log" | head -1 | while read -r code; do
+              echo "::error::Cloudflare $code"
+            done
+            if grep -qi 'register.*workers.dev' "$RUNNER_TEMP/deploy.log"; then
+              echo "::error::Register a workers.dev subdomain in Cloudflare"
+            fi
+            exit 1
+          }
+          url=$(grep -Eo 'https://eagle-speed-express[.][a-zA-Z0-9-]+[.]workers[.]dev' "$RUNNER_TEMP/deploy.log" | head -1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CI: true
+  verify:
+    needs: publish
+    name: Verify ${{ needs.publish.outputs.url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deployed homepage
+        env:
+          URL: ${{ needs.publish.outputs.url }}
+        run: |
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 8 --max-time 15 "$URL" | grep -F 'Eagle Speed Express'
