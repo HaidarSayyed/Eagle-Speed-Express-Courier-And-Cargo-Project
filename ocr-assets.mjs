@@ -1,20 +1,18 @@
-import { mkdirSync, copyFileSync, readFileSync, writeFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
-const dir = "public/ocr-v6/";
-mkdirSync(dir, { recursive: true });
-for (const file of [
-  "tesseract.js/dist/worker.min.js",
-  "tesseract.js-core/tesseract-core-lstm.wasm.js",
-  "tesseract.js-core/tesseract-core-simd-lstm.wasm.js",
-]) {
-  copyFileSync("node_modules/" + file, dir + file.split("/").pop());
-}
-writeFileSync(
-  dir + "eng.traineddata",
-  gunzipSync(
-    readFileSync(
-      "node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz",
-    ),
-  ),
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
+
+const folder = new URL("./public/ocr-v1/", import.meta.url);
+const lock = JSON.parse(
+  readFileSync(new URL("./ocr-models.lock.json", import.meta.url)),
 );
-copyFileSync("node_modules/tesseract.js-core/LICENSE", dir + "LICENSE.txt");
+
+for (const [name, expected] of Object.entries(lock.files)) {
+  const runtime = lock.runtime.files.includes(name);
+  const source = runtime
+    ? new URL(`./node_modules/onnxruntime-web/dist/${name}`, import.meta.url)
+    : new URL(name, folder);
+  const bytes = readFileSync(source);
+  const hash = createHash("sha256").update(bytes).digest("hex");
+  if (hash !== expected) throw Error(`OCR asset checksum mismatch: ${name}`);
+  if (runtime) writeFileSync(new URL(name, folder), bytes);
+}

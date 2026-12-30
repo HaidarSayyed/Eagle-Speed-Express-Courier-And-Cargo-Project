@@ -93,7 +93,10 @@ export async function staffAction(store, actor, b) {
   const driver = role === "Driver",
     booking = role === "Booking";
   if (op === "desk") {
-    const data = { actor };
+    const data = {
+      actor: { user, role, branch },
+      offlineExpires: actor.expires,
+    };
     if (booking) {
       data.sites = store.rows(
         "SELECT s.* FROM sites s JOIN clients c ON c.user=s.account WHERE c.enabled=1 AND s.branch=?",
@@ -144,6 +147,10 @@ export async function staffAction(store, actor, b) {
     data.orders = data.orders.slice(0, 30);
     return data;
   }
+  if (op === "ocrAwb") {
+    check(booking, 403);
+    return store.admin(b, actor);
+  }
   if (op === "number" || op === "book") {
     check(booking && branch === b.branch, 403);
     if (op === "book")
@@ -179,16 +186,17 @@ export async function staffAction(store, actor, b) {
       hub: branch,
     };
   }
-  const result = await store.admin(b);
+  const result = await store.admin(b, actor);
   if (op !== "number") {
-    store.sql.exec(
-      "INSERT INTO staff_log(actor,action,carrier,id,created) VALUES(?,?,?,?,?)",
-      user,
-      op === "update" ? b.status : op,
-      carrier,
-      id,
-      new Date().toISOString(),
-    );
+    if (!b.ocrBookingKey)
+      store.sql.exec(
+        "INSERT INTO staff_log(actor,action,carrier,id,created) VALUES(?,?,?,?,?)",
+        user,
+        op === "update" ? b.status : op,
+        carrier,
+        id,
+        new Date().toISOString(),
+      );
     store.version = crypto.randomUUID();
   }
   return result;

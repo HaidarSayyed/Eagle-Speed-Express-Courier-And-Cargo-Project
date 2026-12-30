@@ -4,4 +4,4 @@ dist/
 .dev.vars*
 .env*
 
-public/ocr-v6/
+public/ocr-v1/ort-wasm-*

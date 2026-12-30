@@ -1,6 +1,14 @@
 import { handle } from "./worker.js";
 import { fixture } from "./fixture.js";
 export default {
+  resolve: {
+    conditions: [
+      "onnxruntime-web-use-extern-wasm",
+      "module",
+      "browser",
+      "development|production",
+    ],
+  },
   plugins: [
     {
       name: "local-operations",
