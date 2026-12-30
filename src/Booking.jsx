@@ -29,6 +29,9 @@ export default function Booking({
   clients,
   profile,
   save,
+  queue,
+  queueScope,
+  onQueued,
   Scanner,
   back,
   busy,
@@ -36,6 +39,7 @@ export default function Booking({
   read,
 }) {
   const [reviewing, review] = useState(false);
+  const [reviewedScan, setReviewedScan] = useState(null);
   const retail = kind === "Retail";
   const { sites, teams, offices, mappings } = directory;
   const initialBranch =
@@ -244,9 +248,13 @@ export default function Booking({
     if (reviewing || busy || loading) return;
     E("");
     L(true);
-    const file = e.currentTarget.elements.photo.files[0];
+    const file = e.currentTarget.elements.photo?.files[0];
     try {
       let image;
+      if (reviewedScan && file)
+        throw Error(
+          "Remove the shipment photo before booking scanned details.",
+        );
       if (file) {
         const bitmap = await createImageBitmap(file),
           canvas = document.createElement("canvas"),
@@ -275,7 +283,7 @@ export default function Booking({
         department,
         ...details
       } = v;
-      await save({
+      const booking = {
         op: "book",
         card:
           price && price.paise === Math.round(amount * 100) ? price.card : null,
@@ -301,9 +309,17 @@ export default function Booking({
             ? new Date(v.until + ":00+05:30").toISOString()
             : null,
         },
-      });
-    } catch {
-      E("Check the deadline or choose a smaller attachment.");
+      };
+      if (reviewedScan) {
+        await queue.submit(booking, reviewedScan.hash);
+        onQueued();
+      } else await save(booking);
+    } catch (error) {
+      E(
+        reviewedScan
+          ? error.message || "Could not queue the booking on this device."
+          : "Check the deadline or choose a smaller attachment.",
+      );
     } finally {
       L(false);
     }
@@ -314,15 +330,18 @@ export default function Booking({
         onReview={review}
         retail={retail}
         values={v}
-        apply={(fields) =>
+        scope={queueScope}
+        call={call}
+        apply={(fields, hash) => {
+          setReviewedScan({ hash });
           set((old) => ({
             ...old,
             ...fields,
             amount: fields.destination ? "" : old.amount,
             generated: fields.id ? false : old.generated,
-            source: "OCR",
-          }))
-        }
+            source: Object.keys(fields).length ? "OCR" : old.source,
+          }));
+        }}
       />
       <form
         className="booking stack"
@@ -515,7 +534,13 @@ export default function Booking({
             {field("eway", "E-way bills", null, optional)}
             <label>
               Shipment photo
-              <input name="photo" type="file" accept="image/png,image/jpeg" />
+              <input
+                name="photo"
+                key={String(Boolean(reviewedScan))}
+                type="file"
+                accept="image/png,image/jpeg"
+                disabled={Boolean(reviewedScan)}
+              />
             </label>
             {["Insured", "SEZ"].map((k) => (
               <label key={k} className="row between">

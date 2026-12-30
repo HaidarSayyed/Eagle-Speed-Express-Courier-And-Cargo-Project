@@ -1,0 +1,471 @@
+Photo ID,Source photo,Photo group,Field writing,Field,OCR suggestion,Source eligibility,Failing step,Finding,Review or error seconds
+L01,IMG-20260302-WA0037.jpg,Printed,Printed,AWB number,Correct,Visible eligible field,,,4.255
+L01,IMG-20260302-WA0037.jpg,Printed,Printed,Receiver,Blank,Visible eligible field,Recognition,Glare and a damaged name token obscure the recipient heading and name.,4.255
+L01,IMG-20260302-WA0037.jpg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Spatial rules,The address suggestion includes the contact heading and product size.,4.255
+L01,IMG-20260302-WA0037.jpg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,4.255
+L01,IMG-20260302-WA0037.jpg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,4.255
+L01,IMG-20260302-WA0037.jpg,Printed,Printed,Destination city,Blank,No eligible value visible,,No eligible value visible,4.255
+L01,IMG-20260302-WA0037.jpg,Printed,Printed,Sender,Wrong,Visible eligible field,Spatial rules,Debris on the From heading is accepted as the name.,4.255
+L01,IMG-20260302-WA0037.jpg,Printed,Printed,Sender address,Wrong,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,4.255
+L01,IMG-20260302-WA0037.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,4.255
+L01,IMG-20260302-WA0037.jpg,Printed,Printed,Sender mobile,Correct,Visible eligible field,,,4.255
+L02,IMG-20260302-WA0051.jpg,Printed,Printed,AWB number,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",2.929
+L02,IMG-20260302-WA0051.jpg,Printed,Printed,Receiver,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,2.929
+L02,IMG-20260302-WA0051.jpg,Printed,Printed,Receiver address,Blank,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",2.929
+L02,IMG-20260302-WA0051.jpg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,2.929
+L02,IMG-20260302-WA0051.jpg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,2.929
+L02,IMG-20260302-WA0051.jpg,Printed,Printed,Destination city,Blank,No eligible value visible,,No eligible value visible,2.929
+L02,IMG-20260302-WA0051.jpg,Printed,Printed,Sender,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,2.929
+L02,IMG-20260302-WA0051.jpg,Printed,Printed,Sender address,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,2.929
+L02,IMG-20260302-WA0051.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,2.929
+L02,IMG-20260302-WA0051.jpg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,2.929
+L03,IMG-20260302-WA0052.jpg,Printed,Printed,AWB number,Wrong,Visible eligible field,Recognition,OCR split a visible 14-digit AWB. The parser emitted the first eight digits and carrier validation would reject them.,5.01
+L03,IMG-20260302-WA0052.jpg,Printed,Printed,Receiver,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,5.01
+L03,IMG-20260302-WA0052.jpg,Printed,Printed,Receiver address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,5.01
+L03,IMG-20260302-WA0052.jpg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,5.01
+L03,IMG-20260302-WA0052.jpg,Printed,Printed,Receiver mobile,Wrong,Visible eligible field,Recognition,Digits differ from the visible contact number.,5.01
+L03,IMG-20260302-WA0052.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,5.01
+L03,IMG-20260302-WA0052.jpg,Printed,Printed,Sender,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",5.01
+L03,IMG-20260302-WA0052.jpg,Printed,Printed,Sender address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,5.01
+L03,IMG-20260302-WA0052.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,5.01
+L03,IMG-20260302-WA0052.jpg,Printed,Printed,Sender mobile,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,5.01
+L04,IMG-20260302-WA0065.jpg,Printed,Printed,AWB number,Blank,Visible eligible field,Recognition,A character is missing from the tracking heading in the OCR output.,3.1
+L04,IMG-20260302-WA0065.jpg,Printed,Printed,Receiver,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.1
+L04,IMG-20260302-WA0065.jpg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Spatial rules,The recipient address includes tracking and sender fragments.,3.1
+L04,IMG-20260302-WA0065.jpg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,3.1
+L04,IMG-20260302-WA0065.jpg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,3.1
+L04,IMG-20260302-WA0065.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.1
+L04,IMG-20260302-WA0065.jpg,Printed,Printed,Sender,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.1
+L04,IMG-20260302-WA0065.jpg,Printed,Printed,Sender address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.1
+L04,IMG-20260302-WA0065.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.1
+L04,IMG-20260302-WA0065.jpg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,3.1
+L05,IMG-20260302-WA0066.jpg,Printed,Printed,AWB number,Correct,Visible eligible field,,,2.459
+L05,IMG-20260302-WA0066.jpg,Printed,Printed,Receiver,Wrong,Visible eligible field,Spatial rules,Punctuation on the recipient heading is accepted as the name.,2.459
+L05,IMG-20260302-WA0066.jpg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",2.459
+L05,IMG-20260302-WA0066.jpg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,2.459
+L05,IMG-20260302-WA0066.jpg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,2.459
+L05,IMG-20260302-WA0066.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",2.459
+L05,IMG-20260302-WA0066.jpg,Printed,Printed,Sender,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,2.459
+L05,IMG-20260302-WA0066.jpg,Printed,Printed,Sender address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,2.459
+L05,IMG-20260302-WA0066.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,2.459
+L05,IMG-20260302-WA0066.jpg,Printed,Printed,Sender mobile,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,2.459
+L06,IMG-20260302-WA0067.jpg,Printed,Printed,AWB number,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,2.506
+L06,IMG-20260302-WA0067.jpg,Printed,Printed,Receiver,Wrong,Visible eligible field,Spatial rules,A comma on the heading is accepted as the name.,2.506
+L06,IMG-20260302-WA0067.jpg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",2.506
+L06,IMG-20260302-WA0067.jpg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,2.506
+L06,IMG-20260302-WA0067.jpg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,2.506
+L06,IMG-20260302-WA0067.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",2.506
+L06,IMG-20260302-WA0067.jpg,Printed,Printed,Sender,Wrong,Visible eligible field,Spatial rules,Marks adjacent to the From heading are accepted as the name.,2.506
+L06,IMG-20260302-WA0067.jpg,Printed,Printed,Sender address,Wrong,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,2.506
+L06,IMG-20260302-WA0067.jpg,Printed,Printed,Sender PIN,Correct,Visible eligible field,,,2.506
+L06,IMG-20260302-WA0067.jpg,Printed,Printed,Sender mobile,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,2.506
+L07,IMG-20260302-WA0068.jpg,Printed,Printed,AWB number,Correct,Visible eligible field,,,2.961
+L07,IMG-20260302-WA0068.jpg,Printed,Printed,Receiver,Wrong,Visible eligible field,Spatial rules,A comma on the heading is accepted as the name.,2.961
+L07,IMG-20260302-WA0068.jpg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,2.961
+L07,IMG-20260302-WA0068.jpg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,2.961
+L07,IMG-20260302-WA0068.jpg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,2.961
+L07,IMG-20260302-WA0068.jpg,Printed,Printed,Destination city,Blank,No eligible value visible,,No eligible value visible,2.961
+L07,IMG-20260302-WA0068.jpg,Printed,Printed,Sender,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,2.961
+L07,IMG-20260302-WA0068.jpg,Printed,Printed,Sender address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,2.961
+L07,IMG-20260302-WA0068.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,2.961
+L07,IMG-20260302-WA0068.jpg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,2.961
+L08,IMG-20260302-WA0119.jpg,Printed,Printed,AWB number,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,3.653
+L08,IMG-20260302-WA0119.jpg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.653
+L08,IMG-20260302-WA0119.jpg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.653
+L08,IMG-20260302-WA0119.jpg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.653
+L08,IMG-20260302-WA0119.jpg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.653
+L08,IMG-20260302-WA0119.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.653
+L08,IMG-20260302-WA0119.jpg,Printed,Printed,Sender,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.653
+L08,IMG-20260302-WA0119.jpg,Printed,Printed,Sender address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.653
+L08,IMG-20260302-WA0119.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.653
+L08,IMG-20260302-WA0119.jpg,Printed,Printed,Sender mobile,Blank,Outside current field rules,,Outside current field rules,3.653
+L09,IMG-20260221-WA0021.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Recognition,The OCR line beneath the sticker contains a corrupted initial AWB digit.,3.668
+L09,IMG-20260221-WA0021.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.668
+L09,IMG-20260221-WA0021.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.668
+L09,IMG-20260221-WA0021.jpeg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,3.668
+L09,IMG-20260221-WA0021.jpeg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,3.668
+L09,IMG-20260221-WA0021.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,3.668
+L09,IMG-20260221-WA0021.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.668
+L09,IMG-20260221-WA0021.jpeg,Printed,Printed,Sender address,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,3.668
+L09,IMG-20260221-WA0021.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.668
+L09,IMG-20260221-WA0021.jpeg,Printed,Printed,Sender mobile,Blank,No eligible value visible,,No eligible value visible,3.668
+L11,IMG-20260223-WA0050.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,6.088
+L11,IMG-20260223-WA0050.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,6.088
+L11,IMG-20260223-WA0050.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,6.088
+L11,IMG-20260223-WA0050.jpeg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,6.088
+L11,IMG-20260223-WA0050.jpeg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,6.088
+L11,IMG-20260223-WA0050.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,6.088
+L11,IMG-20260223-WA0050.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,6.088
+L11,IMG-20260223-WA0050.jpeg,Printed,Printed,Sender address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,6.088
+L11,IMG-20260223-WA0050.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,6.088
+L11,IMG-20260223-WA0050.jpeg,Printed,Printed,Sender mobile,Blank,Outside current field rules,,Outside current field rules,6.088
+L12,IMG-20260223-WA0056.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,4.537
+L12,IMG-20260223-WA0056.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,4.537
+L12,IMG-20260223-WA0056.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,4.537
+L12,IMG-20260223-WA0056.jpeg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,4.537
+L12,IMG-20260223-WA0056.jpeg,Printed,Printed,Receiver mobile,Blank,Outside current field rules,,Outside current field rules,4.537
+L12,IMG-20260223-WA0056.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,4.537
+L12,IMG-20260223-WA0056.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,4.537
+L12,IMG-20260223-WA0056.jpeg,Printed,Printed,Sender address,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,4.537
+L12,IMG-20260223-WA0056.jpeg,Printed,Printed,Sender PIN,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,4.537
+L12,IMG-20260223-WA0056.jpeg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,4.537
+L13,IMG-20260223-WA0060.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,5.095
+L13,IMG-20260223-WA0060.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.095
+L13,IMG-20260223-WA0060.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.095
+L13,IMG-20260223-WA0060.jpeg,Printed,Printed,Receiver PIN,Wrong,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.095
+L13,IMG-20260223-WA0060.jpeg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.095
+L13,IMG-20260223-WA0060.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.095
+L13,IMG-20260223-WA0060.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.095
+L13,IMG-20260223-WA0060.jpeg,Printed,Printed,Sender address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.095
+L13,IMG-20260223-WA0060.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.095
+L13,IMG-20260223-WA0060.jpeg,Printed,Printed,Sender mobile,Blank,Outside current field rules,,Outside current field rules,5.095
+L14,IMG-20260223-WA0066.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.108
+L14,IMG-20260223-WA0066.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.108
+L14,IMG-20260223-WA0066.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,4.108
+L14,IMG-20260223-WA0066.jpeg,Printed,Printed,Receiver PIN,Wrong,Visible eligible field,Recognition,One OCR digit differs from the recipient PIN shown in the printed form.,4.108
+L14,IMG-20260223-WA0066.jpeg,Printed,Printed,Receiver mobile,Wrong,Visible eligible field,Spatial rules,The suggestion is the sender contact from the other column.,4.108
+L14,IMG-20260223-WA0066.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.108
+L14,IMG-20260223-WA0066.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,4.108
+L14,IMG-20260223-WA0066.jpeg,Printed,Printed,Sender address,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,4.108
+L14,IMG-20260223-WA0066.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,4.108
+L14,IMG-20260223-WA0066.jpeg,Printed,Printed,Sender mobile,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.108
+L15,IMG-20260223-WA0068.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.073
+L15,IMG-20260223-WA0068.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.073
+L15,IMG-20260223-WA0068.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,4.073
+L15,IMG-20260223-WA0068.jpeg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,4.073
+L15,IMG-20260223-WA0068.jpeg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,4.073
+L15,IMG-20260223-WA0068.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.073
+L15,IMG-20260223-WA0068.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.073
+L15,IMG-20260223-WA0068.jpeg,Printed,Printed,Sender address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,4.073
+L15,IMG-20260223-WA0068.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,4.073
+L15,IMG-20260223-WA0068.jpeg,Printed,Printed,Sender mobile,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,4.073
+L16,IMG-20260226-WA0015.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Detection,The sticker number is merged into a wide line box over background and sender text. No separate AWB number line was detected.,3.452
+L16,IMG-20260226-WA0015.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.452
+L16,IMG-20260226-WA0015.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",3.452
+L16,IMG-20260226-WA0015.jpeg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,3.452
+L16,IMG-20260226-WA0015.jpeg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,3.452
+L16,IMG-20260226-WA0015.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.452
+L16,IMG-20260226-WA0015.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.452
+L16,IMG-20260226-WA0015.jpeg,Printed,Printed,Sender address,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,3.452
+L16,IMG-20260226-WA0015.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.452
+L16,IMG-20260226-WA0015.jpeg,Printed,Printed,Sender mobile,Blank,Outside current field rules,,Outside current field rules,3.452
+L17,IMG-20260227-WA0033.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.574
+L17,IMG-20260227-WA0033.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,3.574
+L17,IMG-20260227-WA0033.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.574
+L17,IMG-20260227-WA0033.jpeg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.574
+L17,IMG-20260227-WA0033.jpeg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.574
+L17,IMG-20260227-WA0033.jpeg,Printed,Printed,Destination city,Blank,No eligible value visible,,No eligible value visible,3.574
+L17,IMG-20260227-WA0033.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.574
+L17,IMG-20260227-WA0033.jpeg,Printed,Printed,Sender address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.574
+L17,IMG-20260227-WA0033.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.574
+L17,IMG-20260227-WA0033.jpeg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,3.574
+L18,IMG-20260228-WA0017.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,3.438
+L18,IMG-20260228-WA0017.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.438
+L18,IMG-20260228-WA0017.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.438
+L18,IMG-20260228-WA0017.jpeg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.438
+L18,IMG-20260228-WA0017.jpeg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.438
+L18,IMG-20260228-WA0017.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.438
+L18,IMG-20260228-WA0017.jpeg,Printed,Printed,Sender,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,3.438
+L18,IMG-20260228-WA0017.jpeg,Printed,Printed,Sender address,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,3.438
+L18,IMG-20260228-WA0017.jpeg,Printed,Printed,Sender PIN,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,3.438
+L18,IMG-20260228-WA0017.jpeg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,3.438
+L19,IMG-20260228-WA0019.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,4.947
+L19,IMG-20260228-WA0019.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,4.947
+L19,IMG-20260228-WA0019.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,4.947
+L19,IMG-20260228-WA0019.jpeg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,4.947
+L19,IMG-20260228-WA0019.jpeg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,4.947
+L19,IMG-20260228-WA0019.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,4.947
+L19,IMG-20260228-WA0019.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,4.947
+L19,IMG-20260228-WA0019.jpeg,Printed,Printed,Sender address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,4.947
+L19,IMG-20260228-WA0019.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,4.947
+L19,IMG-20260228-WA0019.jpeg,Printed,Printed,Sender mobile,Blank,Outside current field rules,,Outside current field rules,4.947
+L20,IMG-20260228-WA0021.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,5.026
+L20,IMG-20260228-WA0021.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.026
+L20,IMG-20260228-WA0021.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.026
+L20,IMG-20260228-WA0021.jpeg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.026
+L20,IMG-20260228-WA0021.jpeg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.026
+L20,IMG-20260228-WA0021.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.026
+L20,IMG-20260228-WA0021.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,5.026
+L20,IMG-20260228-WA0021.jpeg,Printed,Printed,Sender address,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,5.026
+L20,IMG-20260228-WA0021.jpeg,Printed,Printed,Sender PIN,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,5.026
+L20,IMG-20260228-WA0021.jpeg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,5.026
+L21,IMG-20260228-WA0023.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,8.429
+L21,IMG-20260228-WA0023.jpeg,Printed,Printed,Receiver,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,8.429
+L21,IMG-20260228-WA0023.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,8.429
+L21,IMG-20260228-WA0023.jpeg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.429
+L21,IMG-20260228-WA0023.jpeg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.429
+L21,IMG-20260228-WA0023.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.429
+L21,IMG-20260228-WA0023.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.429
+L21,IMG-20260228-WA0023.jpeg,Printed,Printed,Sender address,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,8.429
+L21,IMG-20260228-WA0023.jpeg,Printed,Printed,Sender PIN,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,8.429
+L21,IMG-20260228-WA0023.jpeg,Printed,Printed,Sender mobile,Blank,Outside current field rules,,Outside current field rules,8.429
+L22,IMG-20260228-WA0025.jpeg,Handwritten recipient / printed sender and AWB,Printed,AWB number,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,6.133
+L22,IMG-20260228-WA0025.jpeg,Handwritten recipient / printed sender and AWB,Handwritten,Receiver,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,6.133
+L22,IMG-20260228-WA0025.jpeg,Handwritten recipient / printed sender and AWB,Handwritten,Receiver address,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,6.133
+L22,IMG-20260228-WA0025.jpeg,Handwritten recipient / printed sender and AWB,Handwritten,Receiver PIN,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,6.133
+L22,IMG-20260228-WA0025.jpeg,Handwritten recipient / printed sender and AWB,Handwritten,Receiver mobile,Blank,Outside current field rules,,Outside current field rules,6.133
+L22,IMG-20260228-WA0025.jpeg,Handwritten recipient / printed sender and AWB,Handwritten,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,6.133
+L22,IMG-20260228-WA0025.jpeg,Handwritten recipient / printed sender and AWB,Printed,Sender,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,6.133
+L22,IMG-20260228-WA0025.jpeg,Handwritten recipient / printed sender and AWB,Printed,Sender address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,6.133
+L22,IMG-20260228-WA0025.jpeg,Handwritten recipient / printed sender and AWB,Printed,Sender PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,6.133
+L22,IMG-20260228-WA0025.jpeg,Handwritten recipient / printed sender and AWB,Printed,Sender mobile,Blank,Outside current field rules,,Outside current field rules,6.133
+L23,IMG-20260228-WA0027.jpeg,Handwritten recipient / printed sender and AWB,Printed,AWB number,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,7.231
+L23,IMG-20260228-WA0027.jpeg,Handwritten recipient / printed sender and AWB,Handwritten,Receiver,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,7.231
+L23,IMG-20260228-WA0027.jpeg,Handwritten recipient / printed sender and AWB,Handwritten,Receiver address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,7.231
+L23,IMG-20260228-WA0027.jpeg,Handwritten recipient / printed sender and AWB,Handwritten,Receiver PIN,Wrong,Visible eligible field,Spatial rules,The suggestion is the printed sender PIN. The recipient PIN is in handwriting on the other side.,7.231
+L23,IMG-20260228-WA0027.jpeg,Handwritten recipient / printed sender and AWB,Handwritten,Receiver mobile,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,7.231
+L23,IMG-20260228-WA0027.jpeg,Handwritten recipient / printed sender and AWB,Handwritten,Destination city,Blank,No eligible value visible,,No eligible value visible,7.231
+L23,IMG-20260228-WA0027.jpeg,Handwritten recipient / printed sender and AWB,Printed,Sender,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,7.231
+L23,IMG-20260228-WA0027.jpeg,Handwritten recipient / printed sender and AWB,Printed,Sender address,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,7.231
+L23,IMG-20260228-WA0027.jpeg,Handwritten recipient / printed sender and AWB,Printed,Sender PIN,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",7.231
+L23,IMG-20260228-WA0027.jpeg,Handwritten recipient / printed sender and AWB,Printed,Sender mobile,Blank,Outside current field rules,,Outside current field rules,7.231
+L24,IMG-20260228-WA0035.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Detection,"The sticker number is merged into the same line box as background marks, with no separate number line.",5.1
+L24,IMG-20260228-WA0035.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,5.1
+L24,IMG-20260228-WA0035.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,5.1
+L24,IMG-20260228-WA0035.jpeg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,5.1
+L24,IMG-20260228-WA0035.jpeg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,5.1
+L24,IMG-20260228-WA0035.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",5.1
+L24,IMG-20260228-WA0035.jpeg,Printed,Printed,Sender,Blank,No eligible value visible,,No eligible value visible,5.1
+L24,IMG-20260228-WA0035.jpeg,Printed,Printed,Sender address,Blank,No eligible value visible,,No eligible value visible,5.1
+L24,IMG-20260228-WA0035.jpeg,Printed,Printed,Sender PIN,Blank,No eligible value visible,,No eligible value visible,5.1
+L24,IMG-20260228-WA0035.jpeg,Printed,Printed,Sender mobile,Blank,No eligible value visible,,No eligible value visible,5.1
+L25,IMG-20260228-WA0037.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Recognition,"The sticker number is visible on the photo, but the OCR line substitutes and drops digits.",12.903
+L25,IMG-20260228-WA0037.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",12.903
+L25,IMG-20260228-WA0037.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,12.903
+L25,IMG-20260228-WA0037.jpeg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,12.903
+L25,IMG-20260228-WA0037.jpeg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,12.903
+L25,IMG-20260228-WA0037.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",12.903
+L25,IMG-20260228-WA0037.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",12.903
+L25,IMG-20260228-WA0037.jpeg,Printed,Printed,Sender address,Blank,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",12.903
+L25,IMG-20260228-WA0037.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",12.903
+L25,IMG-20260228-WA0037.jpeg,Printed,Printed,Sender mobile,Blank,No eligible value visible,,No eligible value visible,12.903
+L26,IMG-20260228-WA0039.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,19.181
+L26,IMG-20260228-WA0039.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,19.181
+L26,IMG-20260228-WA0039.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,19.181
+L26,IMG-20260228-WA0039.jpeg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,19.181
+L26,IMG-20260228-WA0039.jpeg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,19.181
+L26,IMG-20260228-WA0039.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,19.181
+L26,IMG-20260228-WA0039.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,19.181
+L26,IMG-20260228-WA0039.jpeg,Printed,Printed,Sender address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,19.181
+L26,IMG-20260228-WA0039.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,19.181
+L26,IMG-20260228-WA0039.jpeg,Printed,Printed,Sender mobile,Blank,Outside current field rules,,Outside current field rules,19.181
+L27,IMG-20260228-WA0041.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,15.052
+L27,IMG-20260228-WA0041.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,15.052
+L27,IMG-20260228-WA0041.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,15.052
+L27,IMG-20260228-WA0041.jpeg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,15.052
+L27,IMG-20260228-WA0041.jpeg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,15.052
+L27,IMG-20260228-WA0041.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,15.052
+L27,IMG-20260228-WA0041.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,15.052
+L27,IMG-20260228-WA0041.jpeg,Printed,Printed,Sender address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,15.052
+L27,IMG-20260228-WA0041.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,15.052
+L27,IMG-20260228-WA0041.jpeg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,15.052
+L28,IMG-20260302-WA0001.jpg,Printed,Printed,AWB number,Blank,No eligible value visible,,No eligible value visible,5.477
+L28,IMG-20260302-WA0001.jpg,Printed,Printed,Receiver,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,5.477
+L28,IMG-20260302-WA0001.jpg,Printed,Printed,Receiver address,Blank,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",5.477
+L28,IMG-20260302-WA0001.jpg,Printed,Printed,Receiver PIN,Blank,Outside current field rules,,Outside current field rules,5.477
+L28,IMG-20260302-WA0001.jpg,Printed,Printed,Receiver mobile,Blank,Outside current field rules,,Outside current field rules,5.477
+L28,IMG-20260302-WA0001.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",5.477
+L28,IMG-20260302-WA0001.jpg,Printed,Printed,Sender,Wrong,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",5.477
+L28,IMG-20260302-WA0001.jpg,Printed,Printed,Sender address,Wrong,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",5.477
+L28,IMG-20260302-WA0001.jpg,Printed,Printed,Sender PIN,Correct,Visible eligible field,,,5.477
+L28,IMG-20260302-WA0001.jpg,Printed,Printed,Sender mobile,Correct,Visible eligible field,,,5.477
+L29,IMG-20260302-WA0002.jpg,Printed,Printed,AWB number,Blank,No eligible value visible,,No eligible value visible,4.781
+L29,IMG-20260302-WA0002.jpg,Printed,Printed,Receiver,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.781
+L29,IMG-20260302-WA0002.jpg,Printed,Printed,Receiver address,Blank,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",4.781
+L29,IMG-20260302-WA0002.jpg,Printed,Printed,Receiver PIN,Blank,Outside current field rules,,Outside current field rules,4.781
+L29,IMG-20260302-WA0002.jpg,Printed,Printed,Receiver mobile,Blank,Outside current field rules,,Outside current field rules,4.781
+L29,IMG-20260302-WA0002.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.781
+L29,IMG-20260302-WA0002.jpg,Printed,Printed,Sender,Wrong,Visible eligible field,Spatial rules,A comma beside the From heading is selected instead of reading the next name line.,4.781
+L29,IMG-20260302-WA0002.jpg,Printed,Printed,Sender address,Wrong,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,4.781
+L29,IMG-20260302-WA0002.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,4.781
+L29,IMG-20260302-WA0002.jpg,Printed,Printed,Sender mobile,Wrong,Visible eligible field,Recognition,The sender mobile has a digit substitution.,4.781
+L30,IMG-20260302-WA0003.jpg,Printed,Printed,AWB number,Blank,No eligible value visible,,No eligible value visible,3.54
+L30,IMG-20260302-WA0003.jpg,Printed,Printed,Receiver,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.54
+L30,IMG-20260302-WA0003.jpg,Printed,Printed,Receiver address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.54
+L30,IMG-20260302-WA0003.jpg,Printed,Printed,Receiver PIN,Blank,Outside current field rules,,Outside current field rules,3.54
+L30,IMG-20260302-WA0003.jpg,Printed,Printed,Receiver mobile,Blank,Outside current field rules,,Outside current field rules,3.54
+L30,IMG-20260302-WA0003.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.54
+L30,IMG-20260302-WA0003.jpg,Printed,Printed,Sender,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.54
+L30,IMG-20260302-WA0003.jpg,Printed,Printed,Sender address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.54
+L30,IMG-20260302-WA0003.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.54
+L30,IMG-20260302-WA0003.jpg,Printed,Printed,Sender mobile,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.54
+L31,IMG-20260302-WA0004.jpg,Printed,Printed,AWB number,Blank,No eligible value visible,,No eligible value visible,4.085
+L31,IMG-20260302-WA0004.jpg,Printed,Printed,Receiver,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,4.085
+L31,IMG-20260302-WA0004.jpg,Printed,Printed,Receiver address,Blank,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",4.085
+L31,IMG-20260302-WA0004.jpg,Printed,Printed,Receiver PIN,Blank,Outside current field rules,,Outside current field rules,4.085
+L31,IMG-20260302-WA0004.jpg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,4.085
+L31,IMG-20260302-WA0004.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.085
+L31,IMG-20260302-WA0004.jpg,Printed,Printed,Sender,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.085
+L31,IMG-20260302-WA0004.jpg,Printed,Printed,Sender address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,4.085
+L31,IMG-20260302-WA0004.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,4.085
+L31,IMG-20260302-WA0004.jpg,Printed,Printed,Sender mobile,Blank,Visible eligible field,Recognition,The baseline text contains a near-match to the verified number with a digit substitution.,4.085
+L32,IMG-20260302-WA0005.jpg,Printed,Printed,AWB number,Blank,No eligible value visible,,No eligible value visible,3.533
+L32,IMG-20260302-WA0005.jpg,Printed,Printed,Receiver,Wrong,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.533
+L32,IMG-20260302-WA0005.jpg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Spatial rules,The recipient address includes the sender block and product information.,3.533
+L32,IMG-20260302-WA0005.jpg,Printed,Printed,Receiver PIN,Blank,Outside current field rules,,Outside current field rules,3.533
+L32,IMG-20260302-WA0005.jpg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,3.533
+L32,IMG-20260302-WA0005.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.533
+L32,IMG-20260302-WA0005.jpg,Printed,Printed,Sender,Blank,Visible eligible field,Spatial rules,The sender name line was treated as a continuation of the receiver address.,3.533
+L32,IMG-20260302-WA0005.jpg,Printed,Printed,Sender address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.533
+L32,IMG-20260302-WA0005.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.533
+L32,IMG-20260302-WA0005.jpg,Printed,Printed,Sender mobile,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.533
+L33,IMG-20260302-WA0006.jpg,Printed,Printed,AWB number,Blank,No eligible value visible,,No eligible value visible,2.475
+L33,IMG-20260302-WA0006.jpg,Printed,Printed,Receiver,Wrong,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",2.475
+L33,IMG-20260302-WA0006.jpg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",2.475
+L33,IMG-20260302-WA0006.jpg,Printed,Printed,Receiver PIN,Blank,Outside current field rules,,Outside current field rules,2.475
+L33,IMG-20260302-WA0006.jpg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,2.475
+L33,IMG-20260302-WA0006.jpg,Printed,Printed,Destination city,Blank,No eligible value visible,,No eligible value visible,2.475
+L33,IMG-20260302-WA0006.jpg,Printed,Printed,Sender,Wrong,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",2.475
+L33,IMG-20260302-WA0006.jpg,Printed,Printed,Sender address,Wrong,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",2.475
+L33,IMG-20260302-WA0006.jpg,Printed,Printed,Sender PIN,Correct,Visible eligible field,,,2.475
+L33,IMG-20260302-WA0006.jpg,Printed,Printed,Sender mobile,Correct,Visible eligible field,,,2.475
+L34,IMG-20260302-WA0007.jpg,Printed,Printed,AWB number,Blank,No eligible value visible,,No eligible value visible,2.621
+L34,IMG-20260302-WA0007.jpg,Printed,Printed,Receiver,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,2.621
+L34,IMG-20260302-WA0007.jpg,Printed,Printed,Receiver address,Blank,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",2.621
+L34,IMG-20260302-WA0007.jpg,Printed,Printed,Receiver PIN,Blank,Outside current field rules,,Outside current field rules,2.621
+L34,IMG-20260302-WA0007.jpg,Printed,Printed,Receiver mobile,Blank,Outside current field rules,,Outside current field rules,2.621
+L34,IMG-20260302-WA0007.jpg,Printed,Printed,Destination city,Blank,No eligible value visible,,No eligible value visible,2.621
+L34,IMG-20260302-WA0007.jpg,Printed,Printed,Sender,Wrong,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",2.621
+L34,IMG-20260302-WA0007.jpg,Printed,Printed,Sender address,Wrong,Visible eligible field,Spatial rules,"An address suggestion includes product, size and background marks. Character errors also remain.",2.621
+L34,IMG-20260302-WA0007.jpg,Printed,Printed,Sender PIN,Correct,Visible eligible field,,,2.621
+L34,IMG-20260302-WA0007.jpg,Printed,Printed,Sender mobile,Wrong,Visible eligible field,Recognition,The baseline text contains a near-match to the verified number with a digit substitution.,2.621
+L35,IMG-20260302-WA0008.jpg,Printed,Printed,AWB number,Blank,No eligible value visible,,No eligible value visible,4.162
+L35,IMG-20260302-WA0008.jpg,Printed,Printed,Receiver,Wrong,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.162
+L35,IMG-20260302-WA0008.jpg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Spatial rules,The recipient address includes the sender block.,4.162
+L35,IMG-20260302-WA0008.jpg,Printed,Printed,Receiver PIN,Blank,Outside current field rules,,Outside current field rules,4.162
+L35,IMG-20260302-WA0008.jpg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,4.162
+L35,IMG-20260302-WA0008.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,4.162
+L35,IMG-20260302-WA0008.jpg,Printed,Printed,Sender,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",4.162
+L35,IMG-20260302-WA0008.jpg,Printed,Printed,Sender address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,4.162
+L35,IMG-20260302-WA0008.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,4.162
+L35,IMG-20260302-WA0008.jpg,Printed,Printed,Sender mobile,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,4.162
+L36,IMG-20260302-WA0009.jpg,Printed,Printed,AWB number,Blank,No eligible value visible,,No eligible value visible,1.887
+L36,IMG-20260302-WA0009.jpg,Printed,Printed,Receiver,Wrong,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",1.887
+L36,IMG-20260302-WA0009.jpg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Spatial rules,The address suggestion includes the phone line and marks.,1.887
+L36,IMG-20260302-WA0009.jpg,Printed,Printed,Receiver PIN,Blank,Outside current field rules,,Outside current field rules,1.887
+L36,IMG-20260302-WA0009.jpg,Printed,Printed,Receiver mobile,Blank,Outside current field rules,,Outside current field rules,1.887
+L36,IMG-20260302-WA0009.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",1.887
+L36,IMG-20260302-WA0009.jpg,Printed,Printed,Sender,Wrong,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",1.887
+L36,IMG-20260302-WA0009.jpg,Printed,Printed,Sender address,Wrong,Visible eligible field,Spatial rules,The address suggestion includes product and size text.,1.887
+L36,IMG-20260302-WA0009.jpg,Printed,Printed,Sender PIN,Wrong,Visible eligible field,Recognition,The OCR output substitutes a digit in a spaced PIN.,1.887
+L36,IMG-20260302-WA0009.jpg,Printed,Printed,Sender mobile,Correct,Visible eligible field,,,1.887
+L37,IMG-20260302-WA0010.jpg,Printed,Printed,AWB number,Blank,No eligible value visible,,No eligible value visible,1.915
+L37,IMG-20260302-WA0010.jpg,Printed,Printed,Receiver,Wrong,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",1.915
+L37,IMG-20260302-WA0010.jpg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",1.915
+L37,IMG-20260302-WA0010.jpg,Printed,Printed,Receiver PIN,Wrong,Outside current field rules,Validation,A six-digit overseas postal code is accepted in the Indian PIN field.,1.915
+L37,IMG-20260302-WA0010.jpg,Printed,Printed,Receiver mobile,Blank,Outside current field rules,,Outside current field rules,1.915
+L37,IMG-20260302-WA0010.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",1.915
+L37,IMG-20260302-WA0010.jpg,Printed,Printed,Sender,Wrong,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",1.915
+L37,IMG-20260302-WA0010.jpg,Printed,Printed,Sender address,Wrong,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",1.915
+L37,IMG-20260302-WA0010.jpg,Printed,Printed,Sender PIN,Correct,Visible eligible field,,,1.915
+L37,IMG-20260302-WA0010.jpg,Printed,Printed,Sender mobile,Correct,Visible eligible field,,,1.915
+L38,IMG-20260302-WA0035.jpg,Printed,Printed,AWB number,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,3.598
+L38,IMG-20260302-WA0035.jpg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,3.598
+L38,IMG-20260302-WA0035.jpg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,3.598
+L38,IMG-20260302-WA0035.jpg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,3.598
+L38,IMG-20260302-WA0035.jpg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,3.598
+L38,IMG-20260302-WA0035.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,3.598
+L38,IMG-20260302-WA0035.jpg,Printed,Printed,Sender,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,3.598
+L38,IMG-20260302-WA0035.jpg,Printed,Printed,Sender address,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,3.598
+L38,IMG-20260302-WA0035.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,3.598
+L38,IMG-20260302-WA0035.jpg,Printed,Printed,Sender mobile,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,3.598
+L39,IMG-20260302-WA0036.jpg,Printed,Printed,AWB number,Correct,Visible eligible field,,,3.488
+L39,IMG-20260302-WA0036.jpg,Printed,Printed,Receiver,Wrong,Visible eligible field,Spatial rules,Marks on the recipient heading are accepted as the name.,3.488
+L39,IMG-20260302-WA0036.jpg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",3.488
+L39,IMG-20260302-WA0036.jpg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,3.488
+L39,IMG-20260302-WA0036.jpg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,3.488
+L39,IMG-20260302-WA0036.jpg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.488
+L39,IMG-20260302-WA0036.jpg,Printed,Printed,Sender,Blank,Visible eligible field,Detection,The alternate page-segmentation pass recovered field text absent from the baseline pass. Detection versus recognition is provisional.,3.488
+L39,IMG-20260302-WA0036.jpg,Printed,Printed,Sender address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.488
+L39,IMG-20260302-WA0036.jpg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,3.488
+L39,IMG-20260302-WA0036.jpg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,3.488
+L40,IMG-20260220-WA0042.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,8.281
+L40,IMG-20260220-WA0042.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.281
+L40,IMG-20260220-WA0042.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,The visible field was sideways or inverted and the upright probe restored reading order. Any later failure is unverified.,8.281
+L40,IMG-20260220-WA0042.jpeg,Printed,Printed,Receiver PIN,Wrong,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.281
+L40,IMG-20260220-WA0042.jpeg,Printed,Printed,Receiver mobile,Blank,Outside current field rules,,Outside current field rules,8.281
+L40,IMG-20260220-WA0042.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.281
+L40,IMG-20260220-WA0042.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.281
+L40,IMG-20260220-WA0042.jpeg,Printed,Printed,Sender address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.281
+L40,IMG-20260220-WA0042.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.281
+L40,IMG-20260220-WA0042.jpeg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,8.281
+L41,IMG-20260220-WA0064.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Recognition,"A line box covers the number beneath the barcode, but the recognized text contains only a corrupted fragment.",3.107
+L41,IMG-20260220-WA0064.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.107
+L41,IMG-20260220-WA0064.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",3.107
+L41,IMG-20260220-WA0064.jpeg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,3.107
+L41,IMG-20260220-WA0064.jpeg,Printed,Printed,Receiver mobile,Wrong,Visible eligible field,Spatial rules,The shop footer contact is accepted as the recipient mobile. The actual recipient phone line is also missing from the OCR text.,3.107
+L41,IMG-20260220-WA0064.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",3.107
+L41,IMG-20260220-WA0064.jpeg,Printed,Printed,Sender,Blank,No eligible value visible,,No eligible value visible,3.107
+L41,IMG-20260220-WA0064.jpeg,Printed,Printed,Sender address,Blank,No eligible value visible,,No eligible value visible,3.107
+L41,IMG-20260220-WA0064.jpeg,Printed,Printed,Sender PIN,Blank,No eligible value visible,,No eligible value visible,3.107
+L41,IMG-20260220-WA0064.jpeg,Printed,Printed,Sender mobile,Blank,No eligible value visible,,No eligible value visible,3.107
+L42,IMG-20260220-WA0066.jpeg,Printed,Printed,AWB number,Blank,No eligible value visible,,No eligible value visible,8.521
+L42,IMG-20260220-WA0066.jpeg,Printed,Printed,Receiver,Wrong,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",8.521
+L42,IMG-20260220-WA0066.jpeg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Spatial rules,The recipient address includes shop footer and visual debris.,8.521
+L42,IMG-20260220-WA0066.jpeg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,8.521
+L42,IMG-20260220-WA0066.jpeg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,8.521
+L42,IMG-20260220-WA0066.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",8.521
+L42,IMG-20260220-WA0066.jpeg,Printed,Printed,Sender,Blank,No eligible value visible,,No eligible value visible,8.521
+L42,IMG-20260220-WA0066.jpeg,Printed,Printed,Sender address,Blank,No eligible value visible,,No eligible value visible,8.521
+L42,IMG-20260220-WA0066.jpeg,Printed,Printed,Sender PIN,Blank,No eligible value visible,,No eligible value visible,8.521
+L42,IMG-20260220-WA0066.jpeg,Printed,Printed,Sender mobile,Blank,No eligible value visible,,No eligible value visible,8.521
+L43,IMG-20260220-WA0068.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Recognition,Lines in the sticker area contain no usable number. Character recognition failed within a detected line region.,5.849
+L43,IMG-20260220-WA0068.jpeg,Printed,Printed,Receiver,Correct,Visible eligible field,,,5.849
+L43,IMG-20260220-WA0068.jpeg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Spatial rules,The recipient address includes shop footer and visual debris.,5.849
+L43,IMG-20260220-WA0068.jpeg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,5.849
+L43,IMG-20260220-WA0068.jpeg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,5.849
+L43,IMG-20260220-WA0068.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",5.849
+L43,IMG-20260220-WA0068.jpeg,Printed,Printed,Sender,Blank,No eligible value visible,,No eligible value visible,5.849
+L43,IMG-20260220-WA0068.jpeg,Printed,Printed,Sender address,Blank,No eligible value visible,,No eligible value visible,5.849
+L43,IMG-20260220-WA0068.jpeg,Printed,Printed,Sender PIN,Blank,No eligible value visible,,No eligible value visible,5.849
+L43,IMG-20260220-WA0068.jpeg,Printed,Printed,Sender mobile,Blank,No eligible value visible,,No eligible value visible,5.849
+L44,IMG-20260220-WA0070.jpeg,Printed,Printed,AWB number,Blank,No eligible value visible,,No eligible value visible,8.753
+L44,IMG-20260220-WA0070.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.753
+L44,IMG-20260220-WA0070.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.753
+L44,IMG-20260220-WA0070.jpeg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.753
+L44,IMG-20260220-WA0070.jpeg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.753
+L44,IMG-20260220-WA0070.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,8.753
+L44,IMG-20260220-WA0070.jpeg,Printed,Printed,Sender,Blank,No eligible value visible,,No eligible value visible,8.753
+L44,IMG-20260220-WA0070.jpeg,Printed,Printed,Sender address,Blank,No eligible value visible,,No eligible value visible,8.753
+L44,IMG-20260220-WA0070.jpeg,Printed,Printed,Sender PIN,Blank,No eligible value visible,,No eligible value visible,8.753
+L44,IMG-20260220-WA0070.jpeg,Printed,Printed,Sender mobile,Blank,No eligible value visible,,No eligible value visible,8.753
+L45,IMG-20260220-WA0032.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Recognition,The baseline OCR drops and splits AWB digits where the sticker overlaps a sender line.,11.786
+L45,IMG-20260220-WA0032.jpeg,Printed,Printed,Receiver,Wrong,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",11.786
+L45,IMG-20260220-WA0032.jpeg,Printed,Printed,Receiver address,Wrong,Visible eligible field,Spatial rules,The recipient address includes a sender block and barcode sticker text.,11.786
+L45,IMG-20260220-WA0032.jpeg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,11.786
+L45,IMG-20260220-WA0032.jpeg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,11.786
+L45,IMG-20260220-WA0032.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",11.786
+L45,IMG-20260220-WA0032.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",11.786
+L45,IMG-20260220-WA0032.jpeg,Printed,Printed,Sender address,Blank,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",11.786
+L45,IMG-20260220-WA0032.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",11.786
+L45,IMG-20260220-WA0032.jpeg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,11.786
+L46,IMG-20260220-WA0034.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Recognition,The baseline OCR token under the sticker is missing its first digit.,10.407
+L46,IMG-20260220-WA0034.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",10.407
+L46,IMG-20260220-WA0034.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",10.407
+L46,IMG-20260220-WA0034.jpeg,Printed,Printed,Receiver PIN,Correct,Visible eligible field,,,10.407
+L46,IMG-20260220-WA0034.jpeg,Printed,Printed,Receiver mobile,Correct,Visible eligible field,,,10.407
+L46,IMG-20260220-WA0034.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",10.407
+L46,IMG-20260220-WA0034.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,10.407
+L46,IMG-20260220-WA0034.jpeg,Printed,Printed,Sender address,Blank,Visible eligible field,Unresolved,Available baseline evidence does not distinguish detection from recognition or establish a later rule failure.,10.407
+L46,IMG-20260220-WA0034.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",10.407
+L46,IMG-20260220-WA0034.jpeg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,10.407
+L47,IMG-20260220-WA0038.jpeg,Printed,Printed,AWB number,Blank,Visible eligible field,Recognition,The baseline OCR replaces the final printed AWB digit with a stroke. ZXing decoded the intended label.,9.69
+L47,IMG-20260220-WA0038.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",9.69
+L47,IMG-20260220-WA0038.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",9.69
+L47,IMG-20260220-WA0038.jpeg,Printed,Printed,Receiver PIN,Wrong,Visible eligible field,Recognition,The OCR text has a digit substitution in the recipient PIN.,9.69
+L47,IMG-20260220-WA0038.jpeg,Printed,Printed,Receiver mobile,Wrong,Outside current field rules,Spatial rules,The form suggests the sender mobile as the recipient mobile.,9.69
+L47,IMG-20260220-WA0038.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",9.69
+L47,IMG-20260220-WA0038.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",9.69
+L47,IMG-20260220-WA0038.jpeg,Printed,Printed,Sender address,Blank,Visible eligible field,Spatial rules,"Key address text was detected, but no complete clean address was suggested.",9.69
+L47,IMG-20260220-WA0038.jpeg,Printed,Printed,Sender PIN,Blank,Visible eligible field,Spatial rules,"The correct text appears in the baseline OCR stream, but the parser omitted or misassigned it.",9.69
+L47,IMG-20260220-WA0038.jpeg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,9.69
+L48,IMG-20260220-WA0040.jpeg,Printed,Printed,AWB number,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,11.762
+L48,IMG-20260220-WA0040.jpeg,Printed,Printed,Receiver,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,11.762
+L48,IMG-20260220-WA0040.jpeg,Printed,Printed,Receiver address,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,11.762
+L48,IMG-20260220-WA0040.jpeg,Printed,Printed,Receiver PIN,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,11.762
+L48,IMG-20260220-WA0040.jpeg,Printed,Printed,Receiver mobile,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,11.762
+L48,IMG-20260220-WA0040.jpeg,Printed,Printed,Destination city,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,11.762
+L48,IMG-20260220-WA0040.jpeg,Printed,Printed,Sender,Blank,Visible eligible field,Orientation,Field evidence reappeared after the photo was turned upright.,11.762
+L48,IMG-20260220-WA0040.jpeg,Printed,Printed,Sender address,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,11.762
+L48,IMG-20260220-WA0040.jpeg,Printed,Printed,Sender PIN,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,11.762
+L48,IMG-20260220-WA0040.jpeg,Printed,Printed,Sender mobile,Blank,Source unreadable or ambiguous,,Source unreadable or ambiguous,11.762

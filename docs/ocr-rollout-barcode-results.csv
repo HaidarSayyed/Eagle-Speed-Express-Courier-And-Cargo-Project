@@ -1,0 +1,48 @@
+Photo ID,Source photo,Sticker observation,Full frame outcome,Outcome with upright retry,Decoded only after upright retry,Payload passes Shree Maruti retail length,Full frame decode milliseconds,Manually focused crop outcome,Focused crop decode milliseconds
+L01,IMG-20260302-WA0037.jpg,Visible barcode,Blank,Blank,No,False,259.2,,
+L02,IMG-20260302-WA0051.jpg,Visible barcode,Blank,Blank,No,False,118.3,,
+L03,IMG-20260302-WA0052.jpg,Visible barcode,Blank,Blank,No,False,121.9,,
+L04,IMG-20260302-WA0065.jpg,Visible barcode,Blank,Blank,No,False,218.7,,
+L05,IMG-20260302-WA0066.jpg,Visible barcode,Wrong barcode,Wrong barcode,No,False,26.4,Wrong barcode,15.1
+L06,IMG-20260302-WA0067.jpg,Visible barcode,Wrong carrier,Wrong carrier,No,False,57.2,,
+L07,IMG-20260302-WA0068.jpg,Visible barcode,Blank,Blank,No,False,76.1,,
+L08,IMG-20260302-WA0119.jpg,Visible barcode,Blank,Blank,No,False,52.8,Blank,248.1
+L09,IMG-20260221-WA0021.jpeg,Visible barcode,Blank,Blank,No,False,169,,
+L11,IMG-20260223-WA0050.jpeg,Visible barcode,Blank,Blank,No,False,151.3,Correct,15.5
+L12,IMG-20260223-WA0056.jpeg,Visible barcode,Blank,Blank,No,False,131.5,,
+L13,IMG-20260223-WA0060.jpeg,Visible barcode,Blank,Blank,No,False,132.9,Blank,180.1
+L14,IMG-20260223-WA0066.jpeg,Visible barcode,Blank,Blank,No,False,236.6,,
+L15,IMG-20260223-WA0068.jpeg,Visible barcode,Blank,Blank,No,False,123.8,,
+L16,IMG-20260226-WA0015.jpeg,Visible barcode,Blank,Blank,No,False,151.5,Blank,102.4
+L17,IMG-20260227-WA0033.jpeg,Visible barcode,Blank,Blank,No,False,194.9,,
+L18,IMG-20260228-WA0017.jpeg,Visible barcode,Blank,Blank,No,False,124.7,,
+L19,IMG-20260228-WA0019.jpeg,Visible barcode,Blank,Blank,No,False,136.4,,
+L20,IMG-20260228-WA0021.jpeg,Visible barcode,Blank,Blank,No,False,136.6,,
+L21,IMG-20260228-WA0023.jpeg,Visible barcode,Blank,Blank,No,False,132.2,,
+L22,IMG-20260228-WA0025.jpeg,Visible barcode,Blank,Blank,No,False,136.8,,
+L23,IMG-20260228-WA0027.jpeg,Visible barcode,Blank,Blank,No,False,162.8,,
+L24,IMG-20260228-WA0035.jpeg,Visible barcode,Blank,Blank,No,False,103.3,,
+L25,IMG-20260228-WA0037.jpeg,Visible barcode,Blank,Blank,No,False,129.1,,
+L26,IMG-20260228-WA0039.jpeg,Visible barcode,Blank,Blank,No,False,94.5,,
+L27,IMG-20260228-WA0041.jpeg,Visible barcode,Blank,Blank,No,False,170.5,,
+L28,IMG-20260302-WA0001.jpg,No intended AWB shown,Blank,Blank,No,False,94.7,,
+L29,IMG-20260302-WA0002.jpg,No intended AWB shown,Blank,Blank,No,False,75.8,,
+L30,IMG-20260302-WA0003.jpg,No intended AWB shown,Blank,Blank,No,False,82.5,,
+L31,IMG-20260302-WA0004.jpg,No intended AWB shown,Blank,Blank,No,False,83.1,,
+L32,IMG-20260302-WA0005.jpg,No intended AWB shown,Blank,Blank,No,False,94.2,,
+L33,IMG-20260302-WA0006.jpg,No intended AWB shown,Blank,Blank,No,False,67.6,,
+L34,IMG-20260302-WA0007.jpg,No intended AWB shown,Blank,Blank,No,False,80.1,,
+L35,IMG-20260302-WA0008.jpg,No intended AWB shown,Blank,Blank,No,False,85.9,,
+L36,IMG-20260302-WA0009.jpg,No intended AWB shown,Blank,Blank,No,False,94.5,,
+L37,IMG-20260302-WA0010.jpg,No intended AWB shown,Blank,Blank,No,False,59,,
+L38,IMG-20260302-WA0035.jpg,Visible barcode,Blank,Blank,No,False,73.1,,
+L39,IMG-20260302-WA0036.jpg,Visible barcode,Blank,Blank,No,False,123.9,,
+L40,IMG-20260220-WA0042.jpeg,Visible barcode,Blank,Blank,No,False,111.9,,
+L41,IMG-20260220-WA0064.jpeg,Visible barcode,Blank,Blank,No,False,135.3,Blank,91.4
+L42,IMG-20260220-WA0066.jpeg,No intended AWB shown,Blank,Blank,No,False,150.3,,
+L43,IMG-20260220-WA0068.jpeg,Visible barcode,Blank,Blank,No,False,157,,
+L44,IMG-20260220-WA0070.jpeg,No intended AWB shown,Blank,Blank,No,False,145.8,,
+L45,IMG-20260220-WA0032.jpeg,Visible barcode,Blank,Blank,No,False,158,Correct,7.9
+L46,IMG-20260220-WA0034.jpeg,Visible barcode,Blank,Blank,No,False,272.1,,
+L47,IMG-20260220-WA0038.jpeg,Visible barcode,Correct,Correct,No,True,51.7,Correct,15.6
+L48,IMG-20260220-WA0040.jpeg,Visible barcode,Blank,Blank,No,,98.6,,

@@ -2,6 +2,8 @@ import React, { useEffect, useState, useRef } from "react";
 import { ArrowLeft, RefreshCw, LogOut } from "lucide-react";
 import { branches } from "../branches";
 import Booking from "./Booking";
+import OcrQueueStatus from "./OcrQueueStatus.jsx";
+import { staffBookingScope, useOcrBookingQueue } from "./ocr-queue.js";
 import Journey from "./Journey";
 import Owner from "./Owner";
 import useNavigation from "./useNavigation";
@@ -186,11 +188,20 @@ export default function Staff({ api, Brand, Scanner }) {
   }
   const sequence = useRef(0);
   const actor = data?.actor;
+  const queueScope =
+    actor?.role === "Booking" ? staffBookingScope(actor) : null;
+  const queue = useOcrBookingQueue(queueScope, call, () => {
+    M("Queued bookings synced.");
+    void refresh().catch(() => {});
+  });
   async function call(b) {
     try {
       return await api("staff", b);
     } catch (e) {
       if (e === 401) {
+        try {
+          sessionStorage.removeItem("eagle-staff-offline-booking");
+        } catch {}
         set(null);
         S(null);
         nav.reset();
@@ -220,7 +231,49 @@ export default function Staff({ api, Brand, Scanner }) {
     }
   }
   async function refresh(q = query, p = page) {
-    const result = await call({ op: "desk", query: q, page: p });
+    let result;
+    try {
+      result = await call({ op: "desk", query: q, page: p });
+      try {
+        sessionStorage.removeItem("eagle-staff-offline-booking");
+        if (result.actor?.role === "Booking") {
+          const {
+            actor,
+            offlineExpires,
+            clients,
+            sites,
+            teams,
+            offices,
+            mappings,
+          } = result;
+          sessionStorage.setItem(
+            "eagle-staff-offline-booking",
+            JSON.stringify({
+              actor,
+              offlineExpires,
+              clients,
+              sites,
+              teams,
+              offices,
+              mappings,
+              orders: [],
+            }),
+          );
+        }
+      } catch {}
+    } catch (error) {
+      if (typeof error === "number") throw error;
+      try {
+        result = JSON.parse(
+          sessionStorage.getItem("eagle-staff-offline-booking"),
+        );
+      } catch {}
+      if (
+        result?.actor?.role !== "Booking" ||
+        !(result.offlineExpires > Date.now() / 1000)
+      )
+        throw error;
+    }
     set(result);
     P(p);
     Q(q);
@@ -290,6 +343,11 @@ export default function Staff({ api, Brand, Scanner }) {
                   onClick={() =>
                     run(async () => {
                       await call({ op: "logout" });
+                      try {
+                        sessionStorage.removeItem(
+                          "eagle-staff-offline-booking",
+                        );
+                      } catch {}
                       notify();
                       location.reload();
                     })
@@ -303,6 +361,7 @@ export default function Staff({ api, Brand, Scanner }) {
         </div>
       </header>
       <main className="wrap stack">
+        {queueScope && <OcrQueueStatus queue={queue} />}
         {message && (
           <div role="status" className="notice">
             {message}
@@ -362,6 +421,13 @@ export default function Staff({ api, Brand, Scanner }) {
             orders={[]}
             call={call}
             save={save}
+            queue={queue}
+            queueScope={queueScope}
+            onQueued={() => {
+              S(null);
+              nav.reset();
+              M("Booking queued on this device.");
+            }}
             Scanner={Scanner}
             busy={busy}
             back={back}

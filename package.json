@@ -8,18 +8,18 @@
     "test": "node --test",
     "deploy": "npm run build && wrangler deploy",
     "prebuild": "node ocr-assets.mjs",
-    "predev": "node ocr-assets.mjs"
+    "predev": "node ocr-assets.mjs",
+    "postbuild": "node ocr-offline-build.mjs"
   },
   "dependencies": {
     "@fontsource/montserrat": "^6.0.1",
-    "@tesseract.js-data/eng": "^1.0.0",
     "@zxing/browser": "^0.2.1",
     "lucide-react": "^1.96.0",
+    "onnxruntime-web": "1.31.1",
     "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-day-picker": "^9.14.0",
     "react-dom": "^19.3.1",
-    "tesseract.js": "^6.0.1",
     "vite": "^8.4.6",
     "wrangler": "^4.177.0"
   }

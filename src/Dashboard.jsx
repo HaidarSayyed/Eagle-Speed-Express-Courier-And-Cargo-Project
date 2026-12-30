@@ -4,6 +4,8 @@ import { branches, scopeLabel, branchLabel } from "../branches";
 import { carriers } from "../worker";
 import { Company, Offices, Allocation, Select } from "./Directory";
 import useNavigation from "./useNavigation";
+import OcrQueueStatus from "./OcrQueueStatus.jsx";
+import { useOcrBookingQueue } from "./ocr-queue.js";
 import React, { useState, useEffect, useRef } from "react";
 import {
   Menu,
@@ -341,6 +343,10 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
     [limit, setLimit] = useState(30),
     [tick, tickDate] = useState(ist());
   const { profile, clients, pickups, tickets, sites, teams } = data;
+  const ocrQueue = useOcrBookingQueue("owner", call, () => {
+    setMessage("Queued bookings synced.");
+    void refresh();
+  });
   const [branch, setBranch] = useState(""),
     [account, setAccount] = useState(""),
     [site, setSite] = useState(""),
@@ -858,6 +864,7 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
         </div>
       </header>
       <main className="wrap stack">
+        <OcrQueueStatus queue={ocrQueue} />
         {message && !sheet && (
           <div className="notice" role="status">
             {message}
@@ -1122,6 +1129,13 @@ export default function Dashboard({ api, initial, Scanner, Tools, Brand }) {
             profile={profile}
             orders={data.orders}
             save={(b) => save(b, "Home")}
+            queue={ocrQueue}
+            queueScope="owner"
+            onQueued={() => {
+              navigation.reset();
+              go("Home", false);
+              setMessage("Booking queued on this device.");
+            }}
             read={read}
             Scanner={Scanner}
             busy={busy}

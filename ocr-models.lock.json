@@ -1,0 +1,48 @@
+{
+  "sources": {
+    "orientation": {
+      "repository": "PaddlePaddle/PP-LCNet_x1_0_doc_ori_onnx",
+      "revision": "7330ab7039123e46af2dc03154b9969aa412c61d",
+      "license": "Apache-2.0",
+      "model": "inference.onnx",
+      "bytes": 6788069
+    },
+    "detection": {
+      "repository": "PaddlePaddle/PP-OCRv5_mobile_det_onnx",
+      "revision": "e6f4fa85f00e168c862bc462aebca69eef9b3d3d",
+      "license": "Apache-2.0",
+      "model": "inference.onnx",
+      "bytes": 4826518
+    },
+    "english": {
+      "repository": "monkt/paddleocr-onnx",
+      "revision": "7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65",
+      "license": "Apache-2.0",
+      "model": "languages/english/rec.onnx",
+      "dictionary": "languages/english/dict.txt",
+      "bytes": 7830888
+    }
+  },
+  "runtime": {
+    "version": "1.31.1",
+    "license": "MIT",
+    "files": ["ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"]
+  },
+  "files": {
+    "orientation.onnx": "af9a0a4f317ff0709ce752067807f819cb15d883f8ecad89f28df1c6ee2d9c92",
+    "orientation.yml": "9e195eb729a8173588cd0e8a852c8b373aa606e79e77b4ac7d8346f5426caf26",
+    "orientation-model-card.md": "e4965b4ed3a45f18f06c4556e1e22155cda9ff4e08a8184e1261db1d98269f0f",
+    "detection.onnx": "a431985659dc921974177a95adcfbb90fd9e51989a5e04d70d0b75f597b6e61d",
+    "detection.yml": "98069072e1b6b37d727fd9d9f11725faa46d6ea0de012f2ed26caea011c37699",
+    "detection-model-card.md": "951c155673ac6c15feb85857c9024a62266e5956d15319ce578a8f508f399d66",
+    "english.onnx": "4e16deb22c4da6468bdca539b2cd3c8687825538b67109177c47d359ab994cd7",
+    "english.dict.txt": "e025a66d31f327ba0c232e03f407ae8d105e1e709e7ccb3f408aa778c24e70d6",
+    "english.config.json": "c7decf6d184bd44ed5dca9a5e7e4bd208d0bd9747e6d9d284de9e0bee2d22f6a",
+    "english-model-card.md": "783815b2d4127bbdf2847fac50d4dfa3b4ec58508324e43a7b41de66994f6611",
+    "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "onnxruntime-LICENSE": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+    "onnxruntime-ThirdPartyNotices.txt": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3",
+    "ort-wasm-simd-threaded.mjs": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3",
+    "ort-wasm-simd-threaded.wasm": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+  }
+}

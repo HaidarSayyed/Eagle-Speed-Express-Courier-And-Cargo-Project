@@ -109,6 +109,7 @@ export class EagleStore extends DurableObject {
  CREATE TABLE IF NOT EXISTS owner_settings(singleton INTEGER PRIMARY KEY,branch TEXT,city TEXT,pin TEXT,wallet INTEGER);
  CREATE TABLE IF NOT EXISTS tickets(number INTEGER PRIMARY KEY,message TEXT,state TEXT,created TEXT);
  CREATE TABLE IF NOT EXISTS pickups(user TEXT REFERENCES clients(user),key TEXT,count INTEGER,address TEXT,created INTEGER,PRIMARY KEY(user,key));
+ CREATE TABLE IF NOT EXISTS ocr_booking_receipts(scope TEXT,key TEXT,payload_hash TEXT NOT NULL,PRIMARY KEY(scope,key));
  `);
     initialize(this.sql);
     initStaff(this.sql);
@@ -201,7 +202,7 @@ export class EagleStore extends DurableObject {
           return cookie(value);
         }
         const [actor] = this.rows(
-          "SELECT user,role,branch FROM staff JOIN staff_sessions USING(user) WHERE staff_sessions.hash=? AND enabled=1 AND expires>unixepoch()",
+          "SELECT user,role,branch,expires FROM staff JOIN staff_sessions USING(user) WHERE staff_sessions.hash=? AND enabled=1 AND expires>unixepoch()",
           hash,
         );
         requireValid(actor, 401);
@@ -277,7 +278,9 @@ export class EagleStore extends DurableObject {
           );
         }
         const result = await this.admin(b);
-        if (!["list", "dashboard", "details", "number"].includes(b.op))
+        if (
+          !["list", "dashboard", "details", "number", "ocrAwb"].includes(b.op)
+        )
           this.version = crypto.randomUUID();
         return reply(result);
       } catch (e) {
@@ -472,7 +475,7 @@ export class EagleStore extends DurableObject {
     }
     throw 404;
   }
-  async admin(b) {
+  async admin(b, staffActor) {
     const { op, password, company, address = "", carrier, id, status } = b;
     if (["staffCreate", "staffDisable", "staffReset", "assign"].includes(op))
       return staffAdmin(this, b, derive);
@@ -602,6 +605,20 @@ export class EagleStore extends DurableObject {
           "SELECT p.user,p.count,p.address,p.created,l.branch,l.location,a.department FROM pickups p LEFT JOIN pickup_sites a USING(user,key) LEFT JOIN sites l ON l.site=a.site ORDER BY created DESC LIMIT 100",
         ),
       };
+    if (op === "ocrAwb") {
+      requireValid(
+        carriers.includes(carrier) &&
+          typeof id === "string" &&
+          /^[a-zA-Z0-9-]{1,64}$/.test(id),
+      );
+      return {
+        duplicate: !!this.rows(
+          "SELECT 1 FROM shipments WHERE carrier=? AND id=?",
+          carrier,
+          id,
+        ).length,
+      };
+    }
     const retail = op === "book" && b.kind === "Retail";
     const user = retail ? "@retail" : b.user.trim().toLowerCase();
     requireValid(
@@ -693,8 +710,35 @@ export class EagleStore extends DurableObject {
       );
       const time = new Date().toISOString();
       const next = op === "book" ? "Booked" : status;
+      const key = b.ocrBookingKey;
+      const scope = staffActor
+        ? `staff:${staffActor.user}:${staffActor.branch}`
+        : "owner";
+      let payloadHash;
+      if (key !== undefined) {
+        requireValid(
+          op === "book" &&
+            b.kind &&
+            b.image == null &&
+            typeof key === "string" &&
+            /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(key),
+        );
+        requireValid(b.ocrBookingScope === scope, 403);
+        payloadHash = hex(await digest(JSON.stringify(b)));
+      }
       requireValid(statuses.includes(next));
       this.ctx.storage.transactionSync(() => {
+        if (payloadHash) {
+          const [receipt] = this.rows(
+            "SELECT payload_hash FROM ocr_booking_receipts WHERE scope=? AND key=?",
+            scope,
+            key,
+          );
+          if (receipt) {
+            requireValid(receipt.payload_hash === payloadHash, 409);
+            return;
+          }
+        }
         if (op === "book") {
           requireValid(
             !hasDeliveryCollection(b) &&
@@ -850,6 +894,23 @@ export class EagleStore extends DurableObject {
           time,
           b.hub ? clean(b.hub).trim() : null,
         );
+        if (payloadHash) {
+          this.sql.exec(
+            "INSERT INTO ocr_booking_receipts VALUES(?,?,?)",
+            scope,
+            key,
+            payloadHash,
+          );
+          if (staffActor)
+            this.sql.exec(
+              "INSERT INTO staff_log(actor,action,carrier,id,created) VALUES(?,?,?,?,?)",
+              staffActor.user,
+              "book",
+              carrier,
+              id,
+              time,
+            );
+        }
       });
     } else throw 400;
     return { ok: true };

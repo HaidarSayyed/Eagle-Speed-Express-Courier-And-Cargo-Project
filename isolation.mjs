@@ -2,11 +2,16 @@ import assert from "node:assert/strict";
 const secret = "local-testing-only-do-not-use-in-production";
 const password = crypto.randomUUID();
 async function send(action, body, cookie = "", expected = 200) {
-  const res = await fetch("http://127.0.0.1:8799/api/" + action, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", cookie },
-    body: JSON.stringify(body),
-  });
+  const res = await fetch(
+    (process.env.EAGLE_ISOLATION_URL || "http://127.0.0.1:8799") +
+      "/api/" +
+      action,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie },
+      body: JSON.stringify(body),
+    },
+  );
   assert.equal(
     res.status,
     expected,
@@ -311,6 +316,48 @@ await send(
 );
 await send("staff", payload, clerk.cookie);
 await send("staff", { op: "dashboard" }, clerk.cookie, 403);
+const queuedOcr = {
+  ...payload,
+  id: "queued" + tag,
+  image: undefined,
+  ocrBookingKey: crypto.randomUUID(),
+  ocrBookingScope: `staff:${clerk.user}:Delhi`,
+};
+const awbCheck = { op: "ocrAwb", id: queuedOcr.id, carrier: queuedOcr.carrier };
+assert.deepEqual(await send("staff", awbCheck, clerk.cookie), {
+  duplicate: false,
+});
+await send("staff", awbCheck, agent.cookie, 403);
+await send(
+  "staff",
+  { ...queuedOcr, ocrBookingScope: "owner" },
+  clerk.cookie,
+  403,
+);
+await send("staff", { ...queuedOcr, image }, clerk.cookie, 400);
+await Promise.all([0, 1].map(() => send("staff", queuedOcr, clerk.cookie)));
+assert.deepEqual(await send("staff", awbCheck, clerk.cookie), {
+  duplicate: true,
+});
+assert.equal(
+  (await send("track", awbCheck)).events.filter(
+    (event) => event.status === "Booked",
+  ).length,
+  1,
+);
+await send(
+  "staff",
+  { ...queuedOcr, destination: "Changed on retry" },
+  clerk.cookie,
+  409,
+);
+await send(
+  "staff",
+  { ...queuedOcr, ocrBookingKey: crypto.randomUUID() },
+  clerk.cookie,
+  409,
+);
+await send("admin", { ...queuedOcr, secret }, "", 403);
 const event = {
   op: "update",
   carrier: payload.carrier,
