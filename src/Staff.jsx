@@ -27,7 +27,7 @@ export function Team({ data, busy, save }) {
         type="password"
         name="password"
         required
-        minLength={16}
+        minLength={8}
         maxLength={256}
         autoComplete="new-password"
         placeholder="16 or more characters"

@@ -20,6 +20,7 @@ export default function Owner({
   afterSave,
 }) {
   const op = initial;
+  const [useKey, setUseKey] = useState(false);
   const [result, show] = useState(null),
     [busy, wait] = useState(!embedded),
     [message, note] = useState("");
@@ -96,7 +97,7 @@ export default function Owner({
       if (embedded && err === 401) return location.reload();
       note(
         {
-          401: "Owner key rejected.",
+          401: "Sign-in rejected. Check your details.",
           409: "This record already exists.",
           413: "Choose a smaller JPEG or PNG image.",
           404: "Check the user ID and shipment.",
@@ -149,14 +150,46 @@ export default function Owner({
               send(e);
             }}
           >
-            {field("secret", "Owner key", {
-              type: "password",
-              autoComplete: "current-password",
-              autoCapitalize: "none",
-              spellCheck: false,
-            })}
+            {useKey ? (
+              <>
+                {field("secret", "Owner key", {
+                  type: "password",
+                  autoCapitalize: "none",
+                  spellCheck: false,
+                })}
+                <p>Optional: set or reset your Owner ID and password.</p>
+                {field("newUser", "New Owner ID", {
+                  required: false,
+                  autoCapitalize: "none",
+                  autoComplete: "username",
+                })}
+                {field("newPassword", "New password (12 or more characters)", {
+                  required: false,
+                  type: "password",
+                  minLength: 12,
+                  maxLength: 256,
+                  autoComplete: "new-password",
+                })}
+              </>
+            ) : (
+              <>
+                {field("user", "Owner ID", {
+                  autoCapitalize: "none",
+                  autoComplete: "username",
+                })}
+                {field("password", "Password", {
+                  type: "password",
+                  autoComplete: "current-password",
+                })}
+              </>
+            )}
             <button className="primary" disabled={busy}>
               {busy ? "Checking access…" : "Unlock"}
+            </button>
+            <button type="button" onClick={() => setUseKey(!useKey)}>
+              {useKey
+                ? "Use ID and password"
+                : "First time or forgot? Use Owner key"}
             </button>
           </form>
         ) : (
@@ -182,12 +215,16 @@ export default function Owner({
                 </>
               )}
               {["create", "reset"].includes(op) &&
-                field("password", "New password (16 or more characters)", {
-                  type: "password",
-                  autoComplete: "new-password",
-                  minLength: 16,
-                  maxLength: 256,
-                })}
+                field(
+                  "password",
+                  "New password (8 or more, not only numbers)",
+                  {
+                    type: "password",
+                    autoComplete: "new-password",
+                    minLength: 8,
+                    maxLength: 256,
+                  },
+                )}
               {shipment && (
                 <>
                   <label>

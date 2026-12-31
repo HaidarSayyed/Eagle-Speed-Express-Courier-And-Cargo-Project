@@ -230,11 +230,11 @@ export function Company({ data, c, save, busy, manage }) {
                   />
                 </label>
                 <label>
-                  Password · 16 characters minimum
+                  Password · 8 or more, not only numbers
                   <input
                     type="password"
                     name="password"
-                    minLength={16}
+                    minLength={8}
                     maxLength={256}
                     autoComplete="new-password"
                     required

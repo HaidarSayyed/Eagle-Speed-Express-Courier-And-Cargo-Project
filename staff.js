@@ -1,3 +1,4 @@
+import { goodPassword } from "./password.js";
 import { branches } from "./branches.js";
 function check(ok, code = 400) {
   if (!ok) throw code;
@@ -45,11 +46,7 @@ export async function staffAdmin(store, b, derive) {
   } else {
     check(typeof user === "string" && /^[a-z0-9_.-]{3,64}$/.test(user));
     if (op === "staffCreate" || op === "staffReset") {
-      check(
-        typeof password === "string" &&
-          password.length >= 16 &&
-          password.length <= 256,
-      );
+      check(goodPassword(password, user));
       const salt = crypto.randomUUID(),
         hash = await derive(password, salt);
       if (op === "staffCreate") {

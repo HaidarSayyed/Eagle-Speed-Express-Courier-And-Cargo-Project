@@ -1,3 +1,4 @@
+import { goodPassword } from "./password.js";
 import { initCosts, costs } from "./costs.js";
 import { quote } from "./tariffs.js";
 import { initStaff, staffAdmin, staffAction } from "./staff.js";
@@ -94,6 +95,7 @@ export class EagleStore extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec(`
  CREATE TABLE IF NOT EXISTS clients(user TEXT PRIMARY KEY, company TEXT NOT NULL,address TEXT NOT NULL,salt TEXT NOT NULL,hash TEXT NOT NULL,enabled INTEGER DEFAULT 1,recovery INTEGER);
+ CREATE TABLE IF NOT EXISTS owner_login(singleton INTEGER PRIMARY KEY,user TEXT NOT NULL,salt TEXT NOT NULL,hash TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS owner_sessions(hash TEXT PRIMARY KEY,expires INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,user TEXT REFERENCES clients(user),expires INTEGER);
  CREATE INDEX IF NOT EXISTS expiry ON sessions(expires);
@@ -128,6 +130,13 @@ export class EagleStore extends DurableObject {
     );
     requireValid(r.hits <= max, 429);
   }
+  refund(bucket) {
+    // A successful sign-in must not use up the shared office IP allowance.
+    this.sql.exec(
+      "UPDATE attempts SET hits=hits-1 WHERE bucket=? AND hits>0",
+      bucket,
+    );
+  }
   async fetch(req) {
     const action = new URL(req.url).pathname.slice(5);
     const ip = req.headers.get("CF-Connecting-IP") || "local";
@@ -155,7 +164,7 @@ export class EagleStore extends DurableObject {
           return cookie("");
         }
         if (b.op === "login") {
-          this.limit("staff:" + ip, 60);
+          this.limit("staff:" + ip, 150);
           const user = b.user.trim().toLowerCase();
           requireValid(
             /^[a-z0-9_.-]{3,64}$/.test(user) &&
@@ -198,6 +207,7 @@ export class EagleStore extends DurableObject {
             "DELETE FROM attempts WHERE bucket=?",
             "employee:" + user,
           );
+          this.refund("staff:" + ip);
           return cookie(value);
         }
         const [actor] = this.rows(
@@ -241,18 +251,66 @@ export class EagleStore extends DurableObject {
             this.sql.exec("DELETE FROM owner_sessions WHERE hash=?", hash);
           return withCookie({}, "");
         }
-        if ("secret" in b || b.op === "unlock") {
+        const byPassword = b.op === "unlock" && !("secret" in b);
+        if (byPassword) {
+          // Counted before verification, so parallel guesses cannot skip the limit.
+          this.limit("owner:" + ip, 10);
+          this.limit("owner:all", 50);
+          const [login] = this.rows("SELECT user,salt,hash FROM owner_login");
+          requireValid(
+            login &&
+              typeof b.user === "string" &&
+              typeof b.password === "string" &&
+              b.password.length <= 256,
+            401,
+          );
+          const candidate = await derive(b.password, login.salt);
+          requireValid(
+            crypto.subtle.timingSafeEqual(
+              bytes(candidate),
+              bytes(login.hash),
+            ) && b.user.trim().toLowerCase() === login.user,
+            401,
+          );
+          this.sql.exec(
+            "DELETE FROM attempts WHERE bucket IN(?,?)",
+            "owner:" + ip,
+            "owner:all",
+          );
+        }
+        if ("secret" in b || byPassword) {
           if (
-            typeof b.secret !== "string" ||
-            !crypto.subtle.timingSafeEqual(
-              await digest(b.secret.trim()),
-              await digest(key.trim()),
-            )
+            !byPassword &&
+            (typeof b.secret !== "string" ||
+              !crypto.subtle.timingSafeEqual(
+                await digest(b.secret.trim()),
+                await digest(key.trim()),
+              ))
           ) {
             this.limit("admin:" + ip, 10);
             return reply({}, 401);
           }
           if (b.op === "unlock") {
+            // Only the Owner key can create or reset the Owner ID and password.
+            if (!byPassword && (b.newUser || b.newPassword)) {
+              const owner = String(b.newUser || "")
+                .trim()
+                .toLowerCase();
+              requireValid(
+                /^[a-z0-9_.-]{3,64}$/.test(owner) &&
+                  goodPassword(b.newPassword, owner) &&
+                  b.newPassword.length >= 12,
+              );
+              const salt = crypto.randomUUID();
+              const saved = await derive(b.newPassword, salt);
+              this.sql.exec(
+                "INSERT OR REPLACE INTO owner_login VALUES(1,?,?,?)",
+                owner,
+                salt,
+                saved,
+              );
+              this.sql.exec("DELETE FROM owner_sessions");
+            }
             const value = crypto.randomUUID();
             const newHash = await sessionHash(value);
             const data = await this.admin({ op: "dashboard" });
@@ -331,7 +389,7 @@ export class EagleStore extends DurableObject {
     }
     if (action === "login") {
       const user = b.user.trim().toLowerCase();
-      this.limit("login:" + ip, 30);
+      this.limit("login:" + ip, 150);
       this.limit("account:" + user, 10);
       const [r] = this.rows(
         "SELECT salt,hash FROM clients WHERE user=? AND enabled=1 AND user NOT IN (SELECT a.user FROM access_scope a JOIN sites s USING(site) JOIN clients p ON p.user=s.account WHERE p.enabled=0)",
@@ -359,6 +417,7 @@ export class EagleStore extends DurableObject {
       );
       requireValid(inserted.rowsWritten >= 1, 401);
       this.sql.exec("DELETE FROM attempts WHERE bucket=?", "account:" + user);
+      this.refund("login:" + ip);
       return { token: session };
     }
     const [client] = this.rows(
@@ -611,11 +670,7 @@ export class EagleStore extends DurableObject {
     const exists = () =>
       this.rows("SELECT user FROM clients WHERE user=?", user).length;
     if (op === "create" || op === "reset") {
-      requireValid(
-        typeof password === "string" &&
-          password.length >= 16 &&
-          password.length <= 256,
-      );
+      requireValid(goodPassword(password, user));
       const salt = crypto.randomUUID(),
         hash = await derive(password, salt);
       if (op === "create") {
